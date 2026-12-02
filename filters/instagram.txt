@@ -1,7 +1,19 @@
 ! Title: Access Redirector - instagram
-! Version: 1.0.0
+! Version: 1.0.1
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/adguard-access-redirector
 ! Trusted filter required. See README.
-||instagram.com^$urltransform=/^https?:\/\/(?:www\.)?instagram\.com\/((?:p|reel)\/[A-Za-z0-9_-]+)\/?(?:[?#].*)?\$/https:\/\/imginn.com\/\$1\//
-||instagram.com^$urltransform=/^https?:\/\/(?:www\.)?instagram\.com\/(?!(?:accounts|explore|direct|reels|stories|about|privacy|legal|developer|oauth|p|reel)\/?(?:[?#]|\$))([A-Za-z0-9_.]+)\/?(?:[?#].*)?\$/https:\/\/imginn.com\/\$1\//
+||instagram.com^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+||instagram.com^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/accounts^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/explore^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/direct^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/reels^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/stories^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/about^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/privacy^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/legal^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/developer^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/oauth^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/p^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/reel^$urltransform=/^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
