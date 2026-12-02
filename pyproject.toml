@@ -1,0 +1,10 @@
+[project]
+name = "adguard-access-redirector"
+version = "1.0.0"
+requires-python = ">=3.11"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

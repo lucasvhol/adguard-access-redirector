@@ -1,0 +1,7 @@
+! Title: Access Redirector - twitter
+! Version: 1.0.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! Trusted filter required. See README.
+||twitter.com^$urltransform=/^https?:\/\/(?:www\.|mobile\.)?twitter\.com\/(?!(?:home|login|logout|signup|search|explore|settings|messages|notifications|compose|i|intent|share|tos|privacy|jobs)\/?(?:[?#]|\$))([A-Za-z0-9_]+\/status\/[0-9]+|[A-Za-z0-9_]+)\/?(?:[?#].*)?\$/https:\/\/xitter.cf\/\$1/
+||x.com^$urltransform=/^https?:\/\/(?:www\.|mobile\.)?x\.com\/(?!(?:home|login|logout|signup|search|explore|settings|messages|notifications|compose|i|intent|share|tos|privacy|jobs)\/?(?:[?#]|\$))([A-Za-z0-9_]+\/status\/[0-9]+|[A-Za-z0-9_]+)\/?(?:[?#].*)?\$/https:\/\/xitter.cf\/\$1/
