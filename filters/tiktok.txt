@@ -3,5 +3,5 @@
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/adguard-access-redirector
 ! Trusted filter required. See README.
-||tiktok.com^$urltransform=/^https?:\/\/(?:www\.|m\.)?tiktok\.com\/@([\w.-]+)\/video\/([0-9]+)\/?(?:[?#].*)?\$/https:\/\/exporttok.com\/tiktok\/viewer\/@\$1\/\$2/
+||tiktok.com^$urltransform=/^https?:\/\/(?:www\.|m\.)?tiktok\.com\/@([\w.-]*)\/(?:video|photo)\/([0-9]+)\/?(?:[?#].*)?\$/https:\/\/exporttok.com\/tiktok\/viewer\/@\$1\/\$2/
 ||tiktok.com^$urltransform=/^https?:\/\/(?:www\.|m\.)?tiktok\.com\/@([\w.-]+)\/?(?:[?#].*)?\$/https:\/\/exporttok.com\/tiktok\/account\/\$1/

@@ -26,7 +26,7 @@
   "tiktok": [
     [
       "tiktok.com",
-      "^https?:\\/\\/(?:www\\.|m\\.)?tiktok\\.com\\/@([\\w.-]+)\\/video\\/([0-9]+)\\/?(?:[?#].*)?$",
+      "^https?:\\/\\/(?:www\\.|m\\.)?tiktok\\.com\\/@([\\w.-]*)\\/(?:video|photo)\\/([0-9]+)\\/?(?:[?#].*)?$",
       "https:\\/\\/exporttok.com\\/tiktok\\/viewer\\/@$1\\/$2"
     ],
     [
@@ -281,7 +281,7 @@
     ],
     [
       "tiktok.com",
-      "^https?:\\/\\/(?:www\\.|m\\.)?tiktok\\.com\\/@([\\w.-]+)\\/video\\/([0-9]+)\\/?(?:[?#].*)?$",
+      "^https?:\\/\\/(?:www\\.|m\\.)?tiktok\\.com\\/@([\\w.-]*)\\/(?:video|photo)\\/([0-9]+)\\/?(?:[?#].*)?$",
       "https:\\/\\/exporttok.com\\/tiktok\\/viewer\\/@$1\\/$2"
     ],
     [
