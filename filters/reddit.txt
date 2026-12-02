@@ -1,0 +1,6 @@
+! Title: Access Redirector - reddit
+! Version: 1.0.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! Trusted filter required. See README.
+||reddit.com^$urltransform=/^https?:\/\/(?:www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$1/

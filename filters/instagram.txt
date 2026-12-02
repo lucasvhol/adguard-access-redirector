@@ -1,0 +1,7 @@
+! Title: Access Redirector - instagram
+! Version: 1.0.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! Trusted filter required. See README.
+||instagram.com^$urltransform=/^https?:\/\/(?:www\.)?instagram\.com\/((?:p|reel)\/[A-Za-z0-9_-]+)\/?(?:[?#].*)?\$/https:\/\/imginn.com\/\$1\//
+||instagram.com^$urltransform=/^https?:\/\/(?:www\.)?instagram\.com\/(?!(?:accounts|explore|direct|reels|stories|about|privacy|legal|developer|oauth|p|reel)\/?(?:[?#]|\$))([A-Za-z0-9_.]+)\/?(?:[?#].*)?\$/https:\/\/imginn.com\/\$1\//

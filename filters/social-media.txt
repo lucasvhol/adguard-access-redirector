@@ -1,0 +1,11 @@
+! Title: Access Redirector - social-media
+! Version: 1.0.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! Trusted filter required. See README.
+||twitter.com^$urltransform=/^https?:\/\/(?:www\.|mobile\.)?twitter\.com\/(?!(?:home|login|logout|signup|search|explore|settings|messages|notifications|compose|i|intent|share|tos|privacy|jobs)\/?(?:[?#]|\$))([A-Za-z0-9_]+\/status\/[0-9]+|[A-Za-z0-9_]+)\/?(?:[?#].*)?\$/https:\/\/xitter.cf\/\$1/
+||x.com^$urltransform=/^https?:\/\/(?:www\.|mobile\.)?x\.com\/(?!(?:home|login|logout|signup|search|explore|settings|messages|notifications|compose|i|intent|share|tos|privacy|jobs)\/?(?:[?#]|\$))([A-Za-z0-9_]+\/status\/[0-9]+|[A-Za-z0-9_]+)\/?(?:[?#].*)?\$/https:\/\/xitter.cf\/\$1/
+||instagram.com^$urltransform=/^https?:\/\/(?:www\.)?instagram\.com\/((?:p|reel)\/[A-Za-z0-9_-]+)\/?(?:[?#].*)?\$/https:\/\/imginn.com\/\$1\//
+||instagram.com^$urltransform=/^https?:\/\/(?:www\.)?instagram\.com\/(?!(?:accounts|explore|direct|reels|stories|about|privacy|legal|developer|oauth|p|reel)\/?(?:[?#]|\$))([A-Za-z0-9_.]+)\/?(?:[?#].*)?\$/https:\/\/imginn.com\/\$1\//
+||tiktok.com^$urltransform=/^https?:\/\/(?:www\.|m\.)?tiktok\.com\/@([\w.-]*)\/(?:video|photo)\/([0-9]+)\/?(?:[?#].*)?\$/https:\/\/exporttok.com\/tiktok\/viewer\/@\$1\/\$2/
+||tiktok.com^$urltransform=/^https?:\/\/(?:www\.|m\.)?tiktok\.com\/@([\w.-]+)\/?(?:[?#].*)?\$/https:\/\/exporttok.com\/tiktok\/account\/\$1/
