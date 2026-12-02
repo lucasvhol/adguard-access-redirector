@@ -10,7 +10,24 @@ ROOT = Path(__file__).resolve().parents[1]
 RULES = json.loads((ROOT / "config/rules.json").read_text())
 
 def transform(name, url):
-    for _, pattern, replacement in RULES[name]:
+    lines = (ROOT / "filters" / f"{name}.txt").read_text().splitlines()
+    excluded = set()
+    for line in lines:
+        if line.startswith("@@||"):
+            path, payload = line.removeprefix("@@||").split("^$urltransform=", 1)
+            if re.match(r"https?://([^/]+\.)?" + re.escape(path) + r"($|[^\w.%-])", url):
+                excluded.add(payload)
+    for line in lines:
+        if not line.startswith("||"):
+            continue
+        payload = line.split("$urltransform=", 1)[1]
+        if payload in excluded:
+            continue
+        empty, pattern, replacement, end = re.split(r"(?<!\\)/", payload)
+        assert not empty and not end
+        pattern = pattern.replace(r"\$", "$").replace(r"\,", ",")
+        replacement = replacement.replace(r"\$", "$").replace(r"\,", ",")
+        assert "(?" not in pattern
         replacement = replacement.replace(r"\/", "/")
         replacement = re.sub(r"\$(\d+)", r"\\g<\1>", replacement)
         url = re.sub(pattern, replacement, url)
@@ -21,6 +38,13 @@ def test_generated(name):
     assert (ROOT / "filters" / f"{name}.txt").read_text() == render(name, RULES[name])
 
 @pytest.mark.parametrize(("name", "source", "target"), [
+    ("twitter", "https://x.com/NASA", "https://xitter.cf/NASA"),
+    ("twitter", "https://x.com/settings", "https://x.com/settings"),
+    ("instagram", "https://www.instagram.com/reel/ABC/", "https://imginn.com/reel/ABC/"),
+    ("instagram", "https://www.instagram.com/p/", "https://www.instagram.com/p/"),
+    ("instagram", "https://www.instagram.com/reel/", "https://www.instagram.com/reel/"),
+    ("social-media", "https://www.instagram.com/p/ABC/", "https://imginn.com/p/ABC/"),
+    ("archive", "https://www.wired.com/story/example/?utm_source=a&source=chatgpt.com", "https://archive.is/timegate/https://www.wired.com/story/example/"),
     ("twitter", "https://x.com/example/status/123?s=20", "https://xitter.cf/example/status/123"),
     ("twitter", "https://x.com/login", "https://x.com/login"),
     ("instagram", "https://www.instagram.com/p/ABC/?igsh=123", "https://imginn.com/p/ABC/"),
