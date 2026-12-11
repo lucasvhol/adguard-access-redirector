@@ -1,6 +1,21 @@
 ! Title: Access Redirector - reddit
-! Version: 1.0.1
+! Version: 1.0.3
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/adguard-access-redirector
 ! Trusted filter required. See README.
 ||reddit.com^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/api^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/v1^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/login^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/register^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/logout^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/account^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/auth^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/media^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/poll^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/chat^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/settings^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/premium^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/coins^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@||reddit.com/avatar^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+@@/^https?:\/\/(www\.|new\.)?reddit\.com\/r\/[A-Za-z0-9_]+\/s\/[^\/?#]+\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/

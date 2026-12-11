@@ -22,12 +22,14 @@
     [
       "tiktok.com",
       "^https?:\\/\\/(www\\.|m\\.)?tiktok\\.com\\/@([\\w.-]*)\\/(video|photo)\\/([0-9]+)\\/?([?#].*)?$",
-      "https:\\/\\/exporttok.com\\/tiktok\\/viewer\\/@$2\\/$4"
+      "https:\\/\\/exporttok.com\\/tiktok\\/viewer\\/@$2\\/$4",
+      "/^https?:\\/\\/(www\\.|m\\.)?tiktok\\.com\\/@([\\w.-]*)\\/(video|photo)\\/([0-9]+)\\/?([?#].*)?$/"
     ],
     [
       "tiktok.com",
       "^https?:\\/\\/(www\\.|m\\.)?tiktok\\.com\\/@([\\w.-]+)\\/?([?#].*)?$",
-      "https:\\/\\/exporttok.com\\/tiktok\\/account\\/$2"
+      "https:\\/\\/exporttok.com\\/tiktok\\/account\\/$2",
+      "/^https?:\\/\\/(www\\.|m\\.)?tiktok\\.com\\/@([\\w.-]+)\\/?([?#].*)?$/"
     ]
   ],
   "reddit": [
@@ -40,216 +42,216 @@
   "archive": [
     [
       "folha.uol.com.br",
-      "^(https?:\\/\\/((www\\.)?folha\\.uol\\.com\\.br\\/[^\\/?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[^\\/?#]+\\.shtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.|www1\\.)?folha\\.uol\\.com\\.br\\/[^\\/?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[^\\/?#]+\\.shtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ],
     [
       "oglobo.globo.com",
-      "^(https?:\\/\\/((www\\.)?oglobo\\.globo\\.com\\/[^?#]+\\/noticia\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.ghtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.)?oglobo\\.globo\\.com\\/[^?#]+\\/noticia\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.ghtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ],
     [
       "valor.globo.com",
-      "^(https?:\\/\\/((www\\.)?valor\\.globo\\.com\\/[^?#]+\\/noticia\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.ghtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.)?valor\\.globo\\.com\\/[^?#]+\\/noticia\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.ghtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ],
     [
       "nytimes.com",
-      "^(https?:\\/\\/((www\\.)?nytimes\\.com\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.html\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.)?nytimes\\.com\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.html\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ],
     [
       "bloomberg.com",
-      "^(https?:\\/\\/((www\\.)?bloomberg\\.com\\/news\\/articles\\/[0-9]{4}-[0-9]{2}-[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.)?bloomberg\\.com\\/news\\/articles\\/[0-9]{4}-[0-9]{2}-[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ],
     [
       "ft.com",
-      "^(https?:\\/\\/((www\\.)?ft\\.com\\/content\\/[a-fA-F0-9-]{36}\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.)?ft\\.com\\/content\\/[a-fA-F0-9-]{36}\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ],
     [
       "economist.com",
-      "^(https?:\\/\\/((www\\.)?economist\\.com\\/[^\\/?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.)?economist\\.com\\/[^\\/?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ],
     [
       "wired.com",
-      "^(https?:\\/\\/((www\\.)?wired\\.com\\/story\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.)?wired\\.com\\/story\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ],
     [
       "theatlantic.com",
-      "^(https?:\\/\\/((www\\.)?theatlantic\\.com\\/[^?#]+\\/archive\\/[0-9]{4}\\/[0-9]{2}\\/[^?#]+\\/[0-9]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.)?theatlantic\\.com\\/[^?#]+\\/archive\\/[0-9]{4}\\/[0-9]{2}\\/[^?#]+\\/[0-9]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ],
     [
       "scientificamerican.com",
-      "^(https?:\\/\\/((www\\.)?scientificamerican\\.com\\/article\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.)?scientificamerican\\.com\\/article\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ],
     [
       "hbr.org",
-      "^(https?:\\/\\/((www\\.)?hbr\\.org\\/[0-9]{4}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.)?hbr\\.org\\/[0-9]{4}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ],
     [
       "washingtonpost.com",
-      "^(https?:\\/\\/((www\\.)?washingtonpost\\.com\\/[^?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.)?washingtonpost\\.com\\/[^?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ],
     [
       "telegraph.co.uk",
-      "^(https?:\\/\\/((www\\.)?telegraph\\.co\\.uk\\/[^?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.)?telegraph\\.co\\.uk\\/[^?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ],
     [
       "fortune.com",
-      "^(https?:\\/\\/((www\\.)?fortune\\.com\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
-      "https:\\/\\/archive.is\\/timegate\\/$1"
+      "^http(s?:\\/\\/((www\\.)?fortune\\.com\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "https:\\/\\/archive.is\\/timegate\\/http$1"
     ]
   ],
   "smry": [
     [
       "folha.uol.com.br",
-      "^(https?:\\/\\/((www\\.)?folha\\.uol\\.com\\.br\\/[^\\/?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[^\\/?#]+\\.shtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.|www1\\.)?folha\\.uol\\.com\\.br\\/[^\\/?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[^\\/?#]+\\.shtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ],
     [
       "oglobo.globo.com",
-      "^(https?:\\/\\/((www\\.)?oglobo\\.globo\\.com\\/[^?#]+\\/noticia\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.ghtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?oglobo\\.globo\\.com\\/[^?#]+\\/noticia\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.ghtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ],
     [
       "valor.globo.com",
-      "^(https?:\\/\\/((www\\.)?valor\\.globo\\.com\\/[^?#]+\\/noticia\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.ghtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?valor\\.globo\\.com\\/[^?#]+\\/noticia\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.ghtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ],
     [
       "nytimes.com",
-      "^(https?:\\/\\/((www\\.)?nytimes\\.com\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.html\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?nytimes\\.com\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.html\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ],
     [
       "bloomberg.com",
-      "^(https?:\\/\\/((www\\.)?bloomberg\\.com\\/news\\/articles\\/[0-9]{4}-[0-9]{2}-[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?bloomberg\\.com\\/news\\/articles\\/[0-9]{4}-[0-9]{2}-[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ],
     [
       "ft.com",
-      "^(https?:\\/\\/((www\\.)?ft\\.com\\/content\\/[a-fA-F0-9-]{36}\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?ft\\.com\\/content\\/[a-fA-F0-9-]{36}\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ],
     [
       "economist.com",
-      "^(https?:\\/\\/((www\\.)?economist\\.com\\/[^\\/?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?economist\\.com\\/[^\\/?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ],
     [
       "wired.com",
-      "^(https?:\\/\\/((www\\.)?wired\\.com\\/story\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?wired\\.com\\/story\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ],
     [
       "theatlantic.com",
-      "^(https?:\\/\\/((www\\.)?theatlantic\\.com\\/[^?#]+\\/archive\\/[0-9]{4}\\/[0-9]{2}\\/[^?#]+\\/[0-9]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?theatlantic\\.com\\/[^?#]+\\/archive\\/[0-9]{4}\\/[0-9]{2}\\/[^?#]+\\/[0-9]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ],
     [
       "scientificamerican.com",
-      "^(https?:\\/\\/((www\\.)?scientificamerican\\.com\\/article\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?scientificamerican\\.com\\/article\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ],
     [
       "hbr.org",
-      "^(https?:\\/\\/((www\\.)?hbr\\.org\\/[0-9]{4}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?hbr\\.org\\/[0-9]{4}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ],
     [
       "washingtonpost.com",
-      "^(https?:\\/\\/((www\\.)?washingtonpost\\.com\\/[^?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?washingtonpost\\.com\\/[^?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ],
     [
       "telegraph.co.uk",
-      "^(https?:\\/\\/((www\\.)?telegraph\\.co\\.uk\\/[^?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?telegraph\\.co\\.uk\\/[^?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ],
     [
       "fortune.com",
-      "^(https?:\\/\\/((www\\.)?fortune\\.com\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?fortune\\.com\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/smry.ai\\/$2"
     ]
   ],
   "unwall": [
     [
       "folha.uol.com.br",
-      "^(https?:\\/\\/((www\\.)?folha\\.uol\\.com\\.br\\/[^\\/?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[^\\/?#]+\\.shtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.|www1\\.)?folha\\.uol\\.com\\.br\\/[^\\/?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[^\\/?#]+\\.shtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ],
     [
       "oglobo.globo.com",
-      "^(https?:\\/\\/((www\\.)?oglobo\\.globo\\.com\\/[^?#]+\\/noticia\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.ghtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?oglobo\\.globo\\.com\\/[^?#]+\\/noticia\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.ghtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ],
     [
       "valor.globo.com",
-      "^(https?:\\/\\/((www\\.)?valor\\.globo\\.com\\/[^?#]+\\/noticia\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.ghtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?valor\\.globo\\.com\\/[^?#]+\\/noticia\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.ghtml\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ],
     [
       "nytimes.com",
-      "^(https?:\\/\\/((www\\.)?nytimes\\.com\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.html\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?nytimes\\.com\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^?#]+\\.html\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ],
     [
       "bloomberg.com",
-      "^(https?:\\/\\/((www\\.)?bloomberg\\.com\\/news\\/articles\\/[0-9]{4}-[0-9]{2}-[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?bloomberg\\.com\\/news\\/articles\\/[0-9]{4}-[0-9]{2}-[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ],
     [
       "ft.com",
-      "^(https?:\\/\\/((www\\.)?ft\\.com\\/content\\/[a-fA-F0-9-]{36}\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?ft\\.com\\/content\\/[a-fA-F0-9-]{36}\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ],
     [
       "economist.com",
-      "^(https?:\\/\\/((www\\.)?economist\\.com\\/[^\\/?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?economist\\.com\\/[^\\/?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ],
     [
       "wired.com",
-      "^(https?:\\/\\/((www\\.)?wired\\.com\\/story\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?wired\\.com\\/story\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ],
     [
       "theatlantic.com",
-      "^(https?:\\/\\/((www\\.)?theatlantic\\.com\\/[^?#]+\\/archive\\/[0-9]{4}\\/[0-9]{2}\\/[^?#]+\\/[0-9]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?theatlantic\\.com\\/[^?#]+\\/archive\\/[0-9]{4}\\/[0-9]{2}\\/[^?#]+\\/[0-9]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ],
     [
       "scientificamerican.com",
-      "^(https?:\\/\\/((www\\.)?scientificamerican\\.com\\/article\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?scientificamerican\\.com\\/article\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ],
     [
       "hbr.org",
-      "^(https?:\\/\\/((www\\.)?hbr\\.org\\/[0-9]{4}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?hbr\\.org\\/[0-9]{4}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ],
     [
       "washingtonpost.com",
-      "^(https?:\\/\\/((www\\.)?washingtonpost\\.com\\/[^?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?washingtonpost\\.com\\/[^?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ],
     [
       "telegraph.co.uk",
-      "^(https?:\\/\\/((www\\.)?telegraph\\.co\\.uk\\/[^?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?telegraph\\.co\\.uk\\/[^?#]+\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ],
     [
       "fortune.com",
-      "^(https?:\\/\\/((www\\.)?fortune\\.com\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
+      "^http(s?:\\/\\/((www\\.)?fortune\\.com\\/[0-9]{4}\\/[0-9]{2}\\/[0-9]{2}\\/[^\\/?#]+\\/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
       "https:\\/\\/unwall.app\\/$2"
     ]
   ],
@@ -272,12 +274,14 @@
     [
       "tiktok.com",
       "^https?:\\/\\/(www\\.|m\\.)?tiktok\\.com\\/@([\\w.-]*)\\/(video|photo)\\/([0-9]+)\\/?([?#].*)?$",
-      "https:\\/\\/exporttok.com\\/tiktok\\/viewer\\/@$2\\/$4"
+      "https:\\/\\/exporttok.com\\/tiktok\\/viewer\\/@$2\\/$4",
+      "/^https?:\\/\\/(www\\.|m\\.)?tiktok\\.com\\/@([\\w.-]*)\\/(video|photo)\\/([0-9]+)\\/?([?#].*)?$/"
     ],
     [
       "tiktok.com",
       "^https?:\\/\\/(www\\.|m\\.)?tiktok\\.com\\/@([\\w.-]+)\\/?([?#].*)?$",
-      "https:\\/\\/exporttok.com\\/tiktok\\/account\\/$2"
+      "https:\\/\\/exporttok.com\\/tiktok\\/account\\/$2",
+      "/^https?:\\/\\/(www\\.|m\\.)?tiktok\\.com\\/@([\\w.-]+)\\/?([?#].*)?$/"
     ]
   ]
 }

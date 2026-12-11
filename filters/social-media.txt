@@ -1,13 +1,13 @@
 ! Title: Access Redirector - social-media
-! Version: 1.0.2
+! Version: 1.0.3
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/adguard-access-redirector
 ! Trusted filter required. See README.
 ||twitter.com^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+\/status\/[0-9]+|[A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/xitter.cf\/\$2/
 ||x.com^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+\/status\/[0-9]+|[A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/xitter.cf\/\$2/
 ||instagram.com^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
-||tiktok.com^$urltransform=/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]*)\/(video|photo)\/([0-9]+)\/?([?#].*)?\$/https:\/\/exporttok.com\/tiktok\/viewer\/@\$2\/\$4/
-||tiktok.com^$urltransform=/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/?([?#].*)?\$/https:\/\/exporttok.com\/tiktok\/account\/\$2/
+/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]*)\/(video|photo)\/([0-9]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]*)\/(video|photo)\/([0-9]+)\/?([?#].*)?\$/https:\/\/exporttok.com\/tiktok\/viewer\/@\$2\/\$4/
+/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/?([?#].*)?\$/https:\/\/exporttok.com\/tiktok\/account\/\$2/
 @@||twitter.com/home^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+\/status\/[0-9]+|[A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/xitter.cf\/\$2/
 @@||twitter.com/login^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+\/status\/[0-9]+|[A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/xitter.cf\/\$2/
 @@||twitter.com/logout^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+\/status\/[0-9]+|[A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/xitter.cf\/\$2/
@@ -51,3 +51,11 @@
 @@||instagram.com/developer^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
 @@||instagram.com/oauth^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
 @@/^https?:\/\/(www\.|m\.)?instagram\.com\/(p|reel)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/share^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/challenge^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/checkpoint^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/api^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/graphql^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/web^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/session^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/download^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//

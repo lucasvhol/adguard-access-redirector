@@ -1,7 +1,7 @@
 ! Title: Access Redirector - tiktok
-! Version: 1.0.1
+! Version: 1.0.3
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/adguard-access-redirector
 ! Trusted filter required. See README.
-||tiktok.com^$urltransform=/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]*)\/(video|photo)\/([0-9]+)\/?([?#].*)?\$/https:\/\/exporttok.com\/tiktok\/viewer\/@\$2\/\$4/
-||tiktok.com^$urltransform=/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/?([?#].*)?\$/https:\/\/exporttok.com\/tiktok\/account\/\$2/
+/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]*)\/(video|photo)\/([0-9]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]*)\/(video|photo)\/([0-9]+)\/?([?#].*)?\$/https:\/\/exporttok.com\/tiktok\/viewer\/@\$2\/\$4/
+/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/?([?#].*)?\$/https:\/\/exporttok.com\/tiktok\/account\/\$2/

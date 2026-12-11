@@ -7,7 +7,7 @@ def render(name, rows):
     exceptions = json.loads((ROOT / "config/exceptions.json").read_text())
     def escape(value):
         return value.replace("$", r"\$").replace(",", r"\,")
-    version = "1.0.2" if name in {"instagram", "social-media"} else "1.0.1"
+    version = "1.0.1" if name == "twitter" else "1.0.3"
     def exception_selector(domain, path):
         return path if path.startswith("/") else f"||{domain}/{path}^"
     header = [
@@ -18,8 +18,8 @@ def render(name, rows):
         "! Trusted filter required. See README.",
     ]
     return "\n".join(header + [
-        f"||{domain}^$urltransform=/{escape(pattern)}/{escape(replacement)}/"
-        for domain, pattern, replacement in rows
+        f"{selector[0] if selector else f'||{domain}^'}$urltransform=/{escape(pattern)}/{escape(replacement)}/"
+        for domain, pattern, replacement, *selector in rows
     ] + [
         f"@@{exception_selector(domain, path)}$urltransform=/{escape(pattern)}/{escape(replacement)}/"
         for domain, path, pattern, replacement in exceptions.get(name, [])

@@ -1,5 +1,5 @@
 ! Title: Access Redirector - instagram
-! Version: 1.0.2
+! Version: 1.0.3
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/adguard-access-redirector
 ! Trusted filter required. See README.
@@ -15,3 +15,11 @@
 @@||instagram.com/developer^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
 @@||instagram.com/oauth^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
 @@/^https?:\/\/(www\.|m\.)?instagram\.com\/(p|reel)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/share^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/challenge^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/checkpoint^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/api^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/graphql^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/web^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/session^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
+@@||instagram.com/download^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/((p|reel)\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/imginn.com\/\$2\//
