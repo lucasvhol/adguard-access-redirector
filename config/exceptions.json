@@ -197,73 +197,67 @@
     [
       "instagram.com",
       "accounts",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "explore",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "direct",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "reels",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "stories",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "about",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "privacy",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "legal",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "developer",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "oauth",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
-      "p",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
-      "https:\\/\\/imginn.com\\/$2\\/"
-    ],
-    [
-      "instagram.com",
-      "reel",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "/^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/(p|reel)\\/?([?#].*)?$/",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ]
   ],
@@ -463,73 +457,67 @@
     [
       "instagram.com",
       "accounts",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "explore",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "direct",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "reels",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "stories",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "about",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "privacy",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "legal",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "developer",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
       "oauth",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
       "instagram.com",
-      "p",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
-      "https:\\/\\/imginn.com\\/$2\\/"
-    ],
-    [
-      "instagram.com",
-      "reel",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "/^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/(p|reel)\\/?([?#].*)?$/",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ]
   ]

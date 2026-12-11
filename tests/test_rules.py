@@ -13,9 +13,14 @@ def transform(name, url):
     lines = (ROOT / "filters" / f"{name}.txt").read_text().splitlines()
     excluded = set()
     for line in lines:
-        if line.startswith("@@||"):
-            path, payload = line.removeprefix("@@||").split("^$urltransform=", 1)
-            if re.match(r"https?://([^/]+\.)?" + re.escape(path) + r"($|[^\w.%-])", url):
+        if line.startswith("@@"):
+            selector, payload = line.removeprefix("@@").rsplit("$urltransform=", 1)
+            if selector.startswith("/"):
+                matches = re.search(selector[1:-1], url)
+            else:
+                path = selector.removeprefix("||").removesuffix("^")
+                matches = re.match(r"https?://([^/]+\.)?" + re.escape(path) + r"($|[^\w.%-])", url)
+            if matches:
                 excluded.add(payload)
     for line in lines:
         if not line.startswith("||"):
@@ -38,6 +43,34 @@ def test_generated(name):
     assert (ROOT / "filters" / f"{name}.txt").read_text() == render(name, RULES[name])
 
 @pytest.mark.parametrize(("name", "source", "target"), [
+    ("instagram", "https://instagram.com/nasa", "https://imginn.com/nasa/"),
+    ("social-media", "https://instagram.com/nasa", "https://imginn.com/nasa/"),
+    ("instagram", "https://www.instagram.com/nasa/?igsh=123", "https://imginn.com/nasa/"),
+    ("social-media", "https://www.instagram.com/nasa/?igsh=123", "https://imginn.com/nasa/"),
+    ("instagram", "https://m.instagram.com/nasa/", "https://imginn.com/nasa/"),
+    ("social-media", "https://m.instagram.com/nasa/", "https://imginn.com/nasa/"),
+    ("instagram", "https://instagram.com/p/ABC-1/?igsh=123", "https://imginn.com/p/ABC-1/"),
+    ("social-media", "https://instagram.com/p/ABC-1/?igsh=123", "https://imginn.com/p/ABC-1/"),
+    ("instagram", "https://www.instagram.com/reel/ABC_1/?igsh=123", "https://imginn.com/reel/ABC_1/"),
+    ("social-media", "https://www.instagram.com/reel/ABC_1/?igsh=123", "https://imginn.com/reel/ABC_1/"),
+    ("instagram", "https://www.instagram.com/p/?igsh=123", "https://www.instagram.com/p/?igsh=123"),
+    ("social-media", "https://www.instagram.com/p/?igsh=123", "https://www.instagram.com/p/?igsh=123"),
+    ("instagram", "https://www.instagram.com/reel?igsh=123", "https://www.instagram.com/reel?igsh=123"),
+    ("social-media", "https://www.instagram.com/reel?igsh=123", "https://www.instagram.com/reel?igsh=123"),
+    ("instagram", "https://www.instagram.com/accounts/login/", "https://www.instagram.com/accounts/login/"),
+    ("social-media", "https://www.instagram.com/accounts/login/", "https://www.instagram.com/accounts/login/"),
+    ("instagram", "https://www.instagram.com/direct/", "https://www.instagram.com/direct/"),
+    ("social-media", "https://www.instagram.com/direct/", "https://www.instagram.com/direct/"),
+    ("instagram", "https://www.instagram.com/reels/", "https://www.instagram.com/reels/"),
+    ("social-media", "https://www.instagram.com/reels/", "https://www.instagram.com/reels/"),
+    ("instagram", "https://www.instagram.com/stories/", "https://www.instagram.com/stories/"),
+    ("social-media", "https://www.instagram.com/stories/", "https://www.instagram.com/stories/"),
+    ("instagram", "https://www.instagram.com/", "https://www.instagram.com/"),
+    ("social-media", "https://www.instagram.com/", "https://www.instagram.com/"),
+    ("instagram", "https://www.instagram.com/share/reel/ABC/", "https://www.instagram.com/share/reel/ABC/"),
+    ("social-media", "https://www.instagram.com/share/reel/ABC/", "https://www.instagram.com/share/reel/ABC/"),
+    ("social-media", "https://x.com/nasa/status/123?s=20", "https://xitter.cf/nasa/status/123"),
+    ("social-media", "https://twitter.com/nasa", "https://xitter.cf/nasa"),
     ("twitter", "https://x.com/NASA", "https://xitter.cf/NASA"),
     ("twitter", "https://x.com/settings", "https://x.com/settings"),
     ("instagram", "https://www.instagram.com/reel/ABC/", "https://imginn.com/reel/ABC/"),
@@ -74,3 +107,8 @@ def test_transform(name, source, target):
 
 def test_combined():
     assert RULES["social-media"] == RULES["twitter"] + RULES["instagram"] + RULES["tiktok"]
+
+
+def test_instagram_single_transform():
+    assert len(RULES["instagram"]) == 1
+    assert sum(row[0] == "instagram.com" for row in RULES["social-media"]) == 1

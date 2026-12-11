@@ -7,9 +7,12 @@ def render(name, rows):
     exceptions = json.loads((ROOT / "config/exceptions.json").read_text())
     def escape(value):
         return value.replace("$", r"\$").replace(",", r"\,")
+    version = "1.0.2" if name in {"instagram", "social-media"} else "1.0.1"
+    def exception_selector(domain, path):
+        return path if path.startswith("/") else f"||{domain}/{path}^"
     header = [
         f"! Title: Access Redirector - {name}",
-        "! Version: 1.0.1",
+        f"! Version: {version}",
         "! Expires: 1 day",
         "! Homepage: https://github.com/lucasvhol/adguard-access-redirector",
         "! Trusted filter required. See README.",
@@ -18,7 +21,7 @@ def render(name, rows):
         f"||{domain}^$urltransform=/{escape(pattern)}/{escape(replacement)}/"
         for domain, pattern, replacement in rows
     ] + [
-        f"@@||{domain}/{path}^$urltransform=/{escape(pattern)}/{escape(replacement)}/"
+        f"@@{exception_selector(domain, path)}$urltransform=/{escape(pattern)}/{escape(replacement)}/"
         for domain, path, pattern, replacement in exceptions.get(name, [])
     ]) + "\n"
 

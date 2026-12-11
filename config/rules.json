@@ -14,12 +14,7 @@
   "instagram": [
     [
       "instagram.com",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+)\\/?([?#].*)?$",
-      "https:\\/\\/imginn.com\\/$2\\/"
-    ],
-    [
-      "instagram.com",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ]
   ],
@@ -271,12 +266,7 @@
     ],
     [
       "instagram.com",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+)\\/?([?#].*)?$",
-      "https:\\/\\/imginn.com\\/$2\\/"
-    ],
-    [
-      "instagram.com",
-      "^https?:\\/\\/(www\\.)?instagram\\.com\\/([A-Za-z0-9_.]+)\\/?([?#].*)?$",
+      "^https?:\\/\\/(www\\.|m\\.)?instagram\\.com\\/((p|reel)\\/[A-Za-z0-9_-]+|[A-Za-z0-9_.]+)\\/?([?#].*)?$",
       "https:\\/\\/imginn.com\\/$2\\/"
     ],
     [
