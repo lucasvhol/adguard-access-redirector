@@ -1,0 +1,65 @@
+! Title: Access Redirector - twitter-fastside
+! Description: Redirects X / Twitter to Nitter via Fastside.
+! Version: 1.1.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+\/status\/[0-9]+)(\/[a-z]+(\/[0-9]+)?)?\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+\/status\/[0-9]+)(\/[a-z]+(\/[0-9]+)?)?\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+\/status\/[0-9]+)(\/[a-z]+(\/[0-9]+)?)?\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+\/status\/[0-9]+)(\/[a-z]+(\/[0-9]+)?)?\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+/^https?:\/\/(www\.|mobile\.)?twitter\.com\/i\/web\/status\/([0-9]+)(\/[a-z]+(\/[0-9]+)?)?\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/i\/web\/status\/([0-9]+)(\/[a-z]+(\/[0-9]+)?)?\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/i\/status\/\$2/
+/^https?:\/\/(www\.|mobile\.)?x\.com\/i\/web\/status\/([0-9]+)(\/[a-z]+(\/[0-9]+)?)?\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/i\/web\/status\/([0-9]+)(\/[a-z]+(\/[0-9]+)?)?\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/i\/status\/\$2/
+/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/about^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/account^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/bookmarks^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/communities^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/compose^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/download^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/explore^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/grok^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/hashtag^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/home^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/i^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/intent^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/jobs^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/lists^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/login^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/logout^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/messages^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/notifications^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/premium^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/privacy^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/search^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/settings^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/share^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/signup^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/topics^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||twitter.com/tos^$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/about^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/account^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/bookmarks^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/communities^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/compose^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/download^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/explore^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/grok^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/hashtag^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/home^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/i^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/intent^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/jobs^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/lists^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/login^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/logout^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/messages^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/notifications^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/premium^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/privacy^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/search^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/settings^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/share^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/signup^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/topics^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/
+@@||x.com/tos^$urltransform=/^https?:\/\/(www\.|mobile\.)?x\.com\/([A-Za-z0-9_]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/shitter\/\$2/

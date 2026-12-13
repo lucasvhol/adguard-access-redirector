@@ -1,0 +1,9 @@
+! Title: Access Redirector - tiktok-fastside
+! Description: Redirects TikTok to ProxiTok via Fastside.
+! Version: 1.1.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/(video|photo)\/([0-9]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/(video|photo)\/([0-9]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/proxitok\/@\$2\/video\/\$4/
+/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/proxitok\/@\$2/

@@ -1,21 +1,39 @@
 ! Title: Access Redirector - reddit
-! Version: 1.0.3
+! Description: Redirects Reddit to Old Reddit.
+! Version: 1.1.0
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! License: MIT
 ! Trusted filter required. See README.
-||reddit.com^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/api^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/v1^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/login^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/register^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/logout^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/account^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/auth^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/media^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/poll^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/chat^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/settings^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/premium^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/coins^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@||reddit.com/avatar^$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
-@@/^https?:\/\/(www\.|new\.)?reddit\.com\/r\/[A-Za-z0-9_]+\/s\/[^\/?#]+\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|new\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$2/
+/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/gallery\/([A-Za-z0-9]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/gallery\/([A-Za-z0-9]+)\/?([?#].*)?\$/https:\/\/old.reddit.com\/comments\/\$3/
+@@/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/[^#]*[?&]new_reddit=true([&#].*)?$/$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/gallery\/([A-Za-z0-9]+)\/?([?#].*)?\$/https:\/\/old.reddit.com\/comments\/\$3/
+/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)$/$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/account^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/answers^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/api^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/appeal^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/appeals^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/auth^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/avatar^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/chat^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/coins^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/community-points^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/gallery^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/login^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/logout^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/mail^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/media^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/message/compose^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/mod^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/notifications^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/poll^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/premium^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/register^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/rpan^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/settings^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/talk^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/topics^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/v1^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@||reddit.com/vault^$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(r|u|user)\/[A-Za-z0-9_-]+\/s\/[^\/?#]+\/?([?#].*)?$/$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/
+@@/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/[^#]*[?&]new_reddit=true([&#].*)?$/$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/(.*)\$/https:\/\/old.reddit.com\/\$3/

@@ -1,55 +1,142 @@
-import json
+"""Simulate the generated $urltransform rules against real-world URLs.
+
+The simulator mirrors the documented AdGuard behaviour: value-specific exceptions,
+rules applied in lexicographic order, and the result re-matched against the list.
+It parses the serialized filter text, so it also catches escaping mistakes. It does
+not replace a test in a real AdGuard engine.
+"""
+
 import re
+import tomllib
+from functools import cache
 from pathlib import Path
 
 import pytest
 
-from scripts.generate_filters import render
+from scripts.generate_filters import escape_value, main, outputs
 
 ROOT = Path(__file__).resolve().parents[1]
-RULES = json.loads((ROOT / "config/rules.json").read_text())
+CONFIG = tomllib.loads((ROOT / "config/redirector.toml").read_text())
+FILTERS = [f["name"] for f in CONFIG["filters"]]
+SPLIT_SLASH = re.compile(r"(?<!\\)/")
 
-def transform(name, url):
-    lines = (ROOT / "filters" / f"{name}.txt").read_text().splitlines()
-    excluded = set()
-    for line in lines:
-        if line.startswith("@@"):
-            selector, payload = line.removeprefix("@@").rsplit("$urltransform=", 1)
-            if selector.startswith("/"):
-                matches = re.search(selector[1:-1], url)
-            else:
-                path = selector.removeprefix("||").removesuffix("^")
-                matches = re.match(r"https?://([^/]+\.)?" + re.escape(path) + r"($|[^\w.%-])", url)
-            if matches:
-                excluded.add(payload)
-    for line in lines:
-        if not line.startswith(("||", "/")):
+
+def host_matches(domain_path: str, url: str) -> bool:
+    """Approximate `||domain/path^` matching: any subdomain, then a separator or end."""
+    return bool(re.match(r"https?://([^/]+\.)?" + re.escape(domain_path) + r"([^\w.%-]|$)", url, re.IGNORECASE))
+
+
+def selector_matches(selector: str, url: str) -> bool:
+    if selector.startswith("/"):
+        return re.search(selector[1:-1].replace(r"\/", "/"), url, re.IGNORECASE) is not None
+    return host_matches(selector.removeprefix("||").removesuffix("^"), url)
+
+
+@cache
+def parse(name: str) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    rules, exceptions = [], []
+    for line in (ROOT / "filters" / f"{name}.txt").read_text().splitlines():
+        if line.startswith("!") or not line:
             continue
-        selector, payload = line.rsplit("$urltransform=", 1)
-        if selector.startswith("/") and not re.search(selector[1:-1], url):
-            continue
-        if selector.startswith("||") and not re.match(
-            r"https?://([^/]+\\.)?" + re.escape(selector[2:-1]) + r"(?=[:/?#]|$)", url
-        ):
-            continue
-        assert payload.startswith("/^http"), "Origin-changing rule must begin with /^http"
-        if payload in excluded:
-            continue
-        empty, pattern, replacement, end = re.split(r"(?<!\\)/", payload)
-        assert not empty and not end
-        pattern = pattern.replace(r"\$", "$").replace(r"\,", ",")
-        replacement = replacement.replace(r"\$", "$").replace(r"\,", ",")
-        assert "(?" not in pattern
-        replacement = replacement.replace(r"\/", "/")
-        replacement = re.sub(r"\$(\d+)", r"\\g<\1>", replacement)
-        url = re.sub(pattern, replacement, url)
+        selector, value = line.rsplit("$urltransform=", 1)
+        if selector.startswith("@@"):
+            exceptions.append((selector[2:], value))
+        else:
+            rules.append((selector, value))
+    return sorted(rules, key=lambda r: f"{r[0]}$urltransform={r[1]}"), exceptions
+
+
+def apply_value(value: str, url: str) -> str:
+    assert value.startswith("/^http"), "origin-changing rules must start with /^http"
+    empty, pattern, replacement, end = SPLIT_SLASH.split(value)
+    assert not empty and not end, value
+    assert "(?" not in pattern, "lookarounds and non-capturing groups are not RE2/MV3 safe"
+    assert not re.search(r"\\[1-9]", pattern), "backreferences are not RE2/MV3 safe"
+    unescape = lambda s: s.replace(r"\$", "$").replace(r"\,", ",").replace(r"\/", "/")  # noqa: E731
+    replacement = re.sub(r"\$(\d+)", r"\\g<\1>", unescape(replacement))
+    return re.sub(unescape(pattern), replacement, url)
+
+
+def transform_once(name: str, url: str) -> str:
+    """Select rules on the original request, then chain them in lexicographic order."""
+    rules, exceptions = parse(name)
+    excluded = {value for selector, value in exceptions if selector_matches(selector, url)}
+    selected = [value for selector, value in rules if value not in excluded and selector_matches(selector, url)]
+    for value in selected:
+        url = apply_value(value, url)
     return url
 
-@pytest.mark.parametrize("name", RULES)
-def test_generated(name):
-    assert (ROOT / "filters" / f"{name}.txt").read_text() == render(name, RULES[name])
 
-@pytest.mark.parametrize(("name", "source", "target"), [
+def transform(name: str, url: str) -> str:
+    """Re-match the result against the list, like AdGuard does, and fail on loops."""
+    seen = [url]
+    for _ in range(4):
+        url = transform_once(name, url)
+        if url == seen[-1]:
+            return url
+        assert url not in seen, f"redirect loop: {seen + [url]}"
+        seen.append(url)
+    raise AssertionError(f"no fixed point: {seen}")
+
+
+# --------------------------------------------------------------- generator
+
+
+def test_generated_files_are_current():
+    assert main(["--check"]) == 0
+
+
+@pytest.mark.parametrize("path", sorted(outputs()), ids=lambda p: p.name)
+def test_header(path):
+    text = outputs()[path]
+    assert text.startswith(f"! Title: Access Redirector - {path.stem}\n")
+    assert f"! Version: {CONFIG['version']}\n" in text
+    assert text.endswith("\n") and "\r" not in text
+
+
+def test_versions_in_sync():
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    assert pyproject["project"]["version"] == CONFIG["version"]
+
+
+def test_escape_value():
+    assert escape_value("a/b$1,c") == r"a\/b\$1\,c"
+    assert escape_value(r"a\/b") == r"a\/b"
+
+
+@pytest.mark.parametrize("name", FILTERS)
+def test_every_filter_listed_in_readme(name):
+    assert f"filters/{name}.txt" in (ROOT / "README.md").read_text()
+
+
+def test_combined_filters_mirror_individual_lists():
+    for combined, members in {
+        "social-media": ("twitter", "instagram", "tiktok"),
+        "social-media-fastside": ("twitter-fastside", "instagram-fastside", "tiktok-fastside"),
+    }.items():
+        rules, exceptions = parse(combined)
+        assert rules == sorted(r for m in members for r in parse(m)[0])
+        assert sorted(exceptions) == sorted(e for m in members for e in parse(m)[1])
+
+
+@pytest.mark.parametrize("name", FILTERS)
+def test_selectors_are_unique(name):
+    """MV3 applies only one rule per selector, so no two rules may share one."""
+    selectors = [s for s, _ in parse(name)[0]]
+    assert len(selectors) == len(set(selectors))
+
+
+def test_providers_cover_only_known_routes():
+    for platform in CONFIG["platforms"].values():
+        route_ids = {r["id"] for r in platform["routes"]} | {"*"}
+        for provider in platform["providers"].values():
+            assert set(provider["routes"]) <= route_ids
+
+
+# --------------------------------------------------------------- behaviour
+
+LEGACY = [
+
     ("instagram", "https://www.instagram.com/share/", "https://www.instagram.com/share/"),
     ("instagram", "https://www.instagram.com/challenge/", "https://www.instagram.com/challenge/"),
     ("instagram", "https://www.instagram.com/api/", "https://www.instagram.com/api/"),
@@ -173,8 +260,8 @@ def test_generated(name):
     ("social-media", "https://m.instagram.com/nasa/", "https://imginn.com/nasa/"),
     ("instagram", "https://instagram.com/p/ABC-1/?igsh=123", "https://imginn.com/p/ABC-1/"),
     ("social-media", "https://instagram.com/p/ABC-1/?igsh=123", "https://imginn.com/p/ABC-1/"),
-    ("instagram", "https://www.instagram.com/reel/ABC_1/?igsh=123", "https://imginn.com/reel/ABC_1/"),
-    ("social-media", "https://www.instagram.com/reel/ABC_1/?igsh=123", "https://imginn.com/reel/ABC_1/"),
+    ("instagram", "https://www.instagram.com/reel/ABC_1/?igsh=123", "https://imginn.com/p/ABC_1/"),
+    ("social-media", "https://www.instagram.com/reel/ABC_1/?igsh=123", "https://imginn.com/p/ABC_1/"),
     ("instagram", "https://www.instagram.com/p/?igsh=123", "https://www.instagram.com/p/?igsh=123"),
     ("social-media", "https://www.instagram.com/p/?igsh=123", "https://www.instagram.com/p/?igsh=123"),
     ("instagram", "https://www.instagram.com/reel?igsh=123", "https://www.instagram.com/reel?igsh=123"),
@@ -195,7 +282,7 @@ def test_generated(name):
     ("social-media", "https://twitter.com/nasa", "https://xitter.cf/nasa"),
     ("twitter", "https://x.com/NASA", "https://xitter.cf/NASA"),
     ("twitter", "https://x.com/settings", "https://x.com/settings"),
-    ("instagram", "https://www.instagram.com/reel/ABC/", "https://imginn.com/reel/ABC/"),
+    ("instagram", "https://www.instagram.com/reel/ABC/", "https://imginn.com/p/ABC/"),
     ("instagram", "https://www.instagram.com/p/", "https://www.instagram.com/p/"),
     ("instagram", "https://www.instagram.com/reel/", "https://www.instagram.com/reel/"),
     ("social-media", "https://www.instagram.com/p/ABC/", "https://imginn.com/p/ABC/"),
@@ -222,22 +309,84 @@ def test_generated(name):
     ("unwall", "https://www.wired.com/story/example/", "https://unwall.app/www.wired.com/story/example/"),
     ("archive", "https://www.wired.com/story/example/?id=123", "https://www.wired.com/story/example/?id=123"),
     ("archive", "https://www.wired.com/", "https://www.wired.com/"),
-])
+]
+
+CASES = [
+    # Twitter / X: status sub-pages, /i/web/status and new reserved names
+    ("twitter", "https://x.com/nasa/status/123/photo/1", "https://xitter.cf/nasa/status/123"),
+    ("twitter", "https://x.com/nasa/status/123/analytics?s=20", "https://xitter.cf/nasa/status/123"),
+    ("twitter", "https://mobile.twitter.com/i/web/status/123", "https://xitter.cf/i/status/123"),
+    ("twitter", "https://x.com/i/status/123", "https://xitter.cf/i/status/123"),
+    ("twitter", "https://x.com/i/flow/login", "https://x.com/i/flow/login"),
+    ("twitter", "https://x.com/grok", "https://x.com/grok"),
+    ("twitter", "https://x.com/communities", "https://x.com/communities"),
+    ("twitter", "https://x.com/hashtag/python", "https://x.com/hashtag/python"),
+    ("twitter", "https://x.com/search?q=test", "https://x.com/search?q=test"),
+    ("twitter", "https://x.com/", "https://x.com/"),
+    ("twitter-fastside", "https://x.com/NASA", "https://fastsi.de/shitter/NASA"),
+    ("twitter-fastside", "https://twitter.com/nasa/status/123?s=20", "https://fastsi.de/shitter/nasa/status/123"),
+    ("twitter-fastside", "https://x.com/i/web/status/123", "https://fastsi.de/shitter/i/status/123"),
+    ("twitter-fastside", "https://x.com/settings", "https://x.com/settings"),
+    # Instagram: username-scoped posts, /reels/<code>, /tv/, share links
+    ("instagram", "https://www.instagram.com/nasa/p/ABC-1/?igsh=1", "https://imginn.com/p/ABC-1/"),
+    ("instagram", "https://www.instagram.com/nasa/reel/ABC_1/", "https://imginn.com/p/ABC_1/"),
+    ("instagram", "https://www.instagram.com/reels/ABC_1/", "https://imginn.com/p/ABC_1/"),
+    ("instagram", "https://www.instagram.com/tv/ABC/", "https://imginn.com/p/ABC/"),
+    ("instagram", "https://www.instagram.com/share/p/ABC/", "https://www.instagram.com/share/p/ABC/"),
+    ("instagram", "https://www.instagram.com/tv/", "https://www.instagram.com/tv/"),
+    ("instagram", "https://www.instagram.com/explore/tags/cats/", "https://www.instagram.com/explore/tags/cats/"),
+    ("instagram-fastside", "https://www.instagram.com/nasa/", "https://fastsi.de/kittygram/nasa"),
+    ("instagram-fastside", "https://www.instagram.com/reel/ABC_1/?igsh=1", "https://fastsi.de/kittygram/p/ABC_1"),
+    ("instagram-fastside", "https://www.instagram.com/accounts/login/", "https://www.instagram.com/accounts/login/"),
+    ("social-media-fastside", "https://www.instagram.com/p/ABC/", "https://fastsi.de/kittygram/p/ABC"),
+    # TikTok
+    ("tiktok-fastside", "https://www.tiktok.com/@khaby.lame/video/7714392424071630094?lang=en", "https://fastsi.de/proxitok/@khaby.lame/video/7714392424071630094"),
+    ("tiktok-fastside", "https://www.tiktok.com/@sqovie/photo/7142672942479068462", "https://fastsi.de/proxitok/@sqovie/video/7142672942479068462"),
+    ("tiktok-fastside", "https://m.tiktok.com/@khaby.lame", "https://fastsi.de/proxitok/@khaby.lame"),
+    ("tiktok-fastside", "https://www.tiktok.com/@/video/7714392424071630094", "https://www.tiktok.com/@/video/7714392424071630094"),
+    ("tiktok-fastside", "https://vm.tiktok.com/abc/", "https://vm.tiktok.com/abc/"),
+    ("social-media-fastside", "https://x.com/nasa", "https://fastsi.de/shitter/nasa"),
+    ("social-media-fastside", "https://www.tiktok.com/@test", "https://fastsi.de/proxitok/@test"),
+    # Case-insensitive selectors, as in AdGuard
+    ("twitter", "https://x.com/Settings", "https://x.com/Settings"),
+    ("social-media", "https://x.com/login", "https://x.com/login"),
+    ("twitter", "https://x.com/i/web/status/123/photo/1", "https://xitter.cf/i/status/123"),
+    ("reddit", "https://www.reddit.com/LOGIN", "https://www.reddit.com/LOGIN"),
+    ("reddit", "https://www.reddit.com/u/test/s/AbC", "https://www.reddit.com/u/test/s/AbC"),
+    ("reddit", "https://www.reddit.com/user/test/s/AbC", "https://www.reddit.com/user/test/s/AbC"),
+    ("reddit", "https://www.reddit.com/gallery/abc?new_reddit=true", "https://www.reddit.com/gallery/abc?new_reddit=true"),
+    # Reddit: gallery loop fix, extra hosts, Old Reddit Redirect exclusions, opt-out
+    ("reddit", "https://www.reddit.com/gallery/abc123", "https://old.reddit.com/comments/abc123"),
+    ("reddit", "https://np.reddit.com/r/python/", "https://old.reddit.com/r/python/"),
+    ("reddit", "https://sh.reddit.com/r/python/comments/abc/x/", "https://old.reddit.com/r/python/comments/abc/x/"),
+    ("reddit", "https://www.reddit.com/", "https://old.reddit.com/"),
+    ("reddit", "https://www.reddit.com/mod/python/queue", "https://www.reddit.com/mod/python/queue"),
+    ("reddit", "https://www.reddit.com/notifications", "https://www.reddit.com/notifications"),
+    ("reddit", "https://www.reddit.com/message/compose/?to=x", "https://www.reddit.com/message/compose/?to=x"),
+    ("reddit", "https://www.reddit.com/message/inbox/", "https://old.reddit.com/message/inbox/"),
+    ("reddit", "https://www.reddit.com/answers/", "https://www.reddit.com/answers/"),
+    ("reddit", "https://www.reddit.com/r/python/?new_reddit=true", "https://www.reddit.com/r/python/?new_reddit=true"),
+    ("reddit", "https://www.reddit.com/r/python/?new_reddit=truely", "https://old.reddit.com/r/python/?new_reddit=truely"),
+    ("reddit", "https://www.reddit.com/user/test/", "https://old.reddit.com/user/test/"),
+    ("reddit-redlib", "https://www.reddit.com/r/python/comments/abc/x/?sort=new", "https://fastsi.de/libreddit/r/python/comments/abc/x/?sort=new"),
+    ("reddit-redlib", "https://www.reddit.com/gallery/abc123", "https://fastsi.de/libreddit/comments/abc123"),
+    ("reddit-redlib", "https://www.reddit.com/login/", "https://www.reddit.com/login/"),
+    ("reddit-redlib", "https://old.reddit.com/r/python/", "https://old.reddit.com/r/python/"),
+    ("reddit-redlib", "https://www.reddit.com/r/test/s/AbCd123/", "https://www.reddit.com/r/test/s/AbCd123/"),
+    # Articles: archive.ph mirror
+    ("archive-ph", "https://www.nytimes.com/2026/12/11/example.html?utm_source=x", "https://archive.ph/timegate/https://www.nytimes.com/2026/12/11/example.html"),
+    ("archive-ph", "https://www.ft.com/content/12345678-1234-1234-1234-123456789abc", "https://archive.ph/timegate/https://www.ft.com/content/12345678-1234-1234-1234-123456789abc"),
+    ("archive-ph", "https://www.wired.com/story/example/?id=1", "https://www.wired.com/story/example/?id=1"),
+    ("archive-ph", "https://www.wired.com/", "https://www.wired.com/"),
+]
+
+
+@pytest.mark.parametrize(("name", "source", "target"), LEGACY + CASES)
 def test_transform(name, source, target):
     assert transform(name, source) == target
     assert transform(name, target) == target
 
-def test_combined():
-    assert RULES["social-media"] == RULES["twitter"] + RULES["instagram"] + RULES["tiktok"]
 
-
-def test_instagram_single_transform():
-    assert len(RULES["instagram"]) == 1
-    assert sum(row[0] == "instagram.com" for row in RULES["social-media"]) == 1
-
-
-def test_tiktok_disjoint_selectors():
-    for name in ("tiktok", "social-media"):
-        rows = [row for row in RULES[name] if row[0] == "tiktok.com"]
-        assert len(rows) == 2
-        assert all(len(row) == 4 and row[3] == f"/{row[1]}/" for row in rows)
+def test_every_filter_has_cases():
+    covered = {name for name, *_ in LEGACY + CASES}
+    assert covered >= set(FILTERS)

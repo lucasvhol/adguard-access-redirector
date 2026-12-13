@@ -1,0 +1,33 @@
+! Title: Access Redirector - instagram-fastside
+! Description: Redirects Instagram to KittyGram via Fastside.
+! Version: 1.1.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+\/)?(p|reels?|tv)\/([A-Za-z0-9_-]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+\/)?(p|reels?|tv)\/([A-Za-z0-9_-]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/p\/\$4/
+@@||instagram.com/share^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+\/)?(p|reels?|tv)\/([A-Za-z0-9_-]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/p\/\$4/
+/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/about^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/accounts^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/api^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/challenge^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/checkpoint^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/developer^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/direct^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/download^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/emails^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/explore^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/graphql^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/legal^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/oauth^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/p^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/privacy^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/reel^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/reels^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/session^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/share^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/stories^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/tv^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/web^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/
+@@||instagram.com/your_activity^$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/\$2/

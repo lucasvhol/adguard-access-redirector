@@ -1,34 +1,142 @@
-import json
+"""Generate AdGuard $urltransform filter lists from config/redirector.toml.
+
+Usage:
+    python scripts/generate_filters.py           # write filters/*.txt
+    python scripts/generate_filters.py --check   # exit 1 if filters/ is stale
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+import tomllib
+from collections.abc import Iterator
+from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+CONFIG = ROOT / "config" / "redirector.toml"
+OUT = ROOT / "filters"
+HOMEPAGE = "https://github.com/lucasvhol/adguard-access-redirector"
 
-def render(name, rows):
-    exceptions = json.loads((ROOT / "config/exceptions.json").read_text())
-    def escape(value):
-        return value.replace("$", r"\$").replace(",", r"\,")
-    version = "1.0.1" if name == "twitter" else "1.0.3"
-    def exception_selector(domain, path):
-        return path if path.startswith("/") else f"||{domain}/{path}^"
+_UNESCAPED_SLASH = re.compile(r"(?<!\\)/")
+
+
+@dataclass(frozen=True, slots=True)
+class Rule:
+    """One urltransform rule plus the value-specific exceptions that guard it."""
+
+    selector: str
+    value: str
+    exceptions: tuple[str, ...]
+
+    def lines(self) -> Iterator[str]:
+        yield f"{self.selector}$urltransform={self.value}"
+        for selector in self.exceptions:
+            yield f"@@{selector}$urltransform={self.value}"
+
+
+@cache
+def load_config() -> dict:
+    return tomllib.loads(CONFIG.read_text(encoding="utf-8"))
+
+
+def escape_slashes(text: str) -> str:
+    return _UNESCAPED_SLASH.sub(r"\/", text)
+
+
+def escape_value(text: str) -> str:
+    """Escape a pattern or replacement for use inside a $urltransform value."""
+    return escape_slashes(text).replace("$", r"\$").replace(",", r"\,")
+
+
+def regex_selector(pattern: str) -> str:
+    return f"/{escape_slashes(pattern)}/"
+
+
+def expand_pattern(platform: dict, route: dict, host: str) -> str:
+    if "template" in platform:
+        pattern = platform["template"].replace("<path>", route["path"])
+        pattern = pattern.replace("<tracking>", platform["tracking"])
+    else:
+        pattern = route["pattern"]
+    return pattern.replace("<host>", re.escape(host))
+
+
+def build_rules(platform_id: str, provider_id: str) -> Iterator[Rule]:
+    platform = load_config()["platforms"][platform_id]
+    replacements = platform["providers"][provider_id]["routes"]
+    for route in platform["routes"]:
+        replacement = replacements.get(route["id"], replacements.get("*"))
+        if replacement is None:
+            continue  # provider cannot serve this route; leave the original page alone
+        for host in route["hosts"]:
+            pattern = expand_pattern(platform, route, host)
+            assert pattern.startswith("^http"), f"{route['id']}: origin change needs ^http"
+            value = f"/{escape_value(pattern)}/{escape_value(replacement)}/"
+            selector = regex_selector(pattern) if platform.get("regex_selector") else f"||{host}^"
+            exceptions = tuple(
+                [f"||{host}/{segment}^" for segment in route.get("reserved", ())]
+                + [regex_selector(p) for p in route.get("reserved_patterns", ())]
+            )
+            yield Rule(selector, value, exceptions)
+
+
+def describe(parts: list[list[str]]) -> str:
+    platforms = load_config()["platforms"]
+    return "; ".join(
+        f"{platforms[p]['title']} to {platforms[p]['providers'][v]['name']}" for p, v in parts
+    )
+
+
+def render(filter_def: dict) -> str:
+    config = load_config()
     header = [
-        f"! Title: Access Redirector - {name}",
-        f"! Version: {version}",
+        f"! Title: Access Redirector - {filter_def['name']}",
+        f"! Description: Redirects {describe(filter_def['parts'])}.",
+        f"! Version: {config['version']}",
         "! Expires: 1 day",
-        "! Homepage: https://github.com/lucasvhol/adguard-access-redirector",
+        f"! Homepage: {HOMEPAGE}",
+        "! License: MIT",
         "! Trusted filter required. See README.",
     ]
-    return "\n".join(header + [
-        f"{selector[0] if selector else f'||{domain}^'}$urltransform=/{escape(pattern)}/{escape(replacement)}/"
-        for domain, pattern, replacement, *selector in rows
-    ] + [
-        f"@@{exception_selector(domain, path)}$urltransform=/{escape(pattern)}/{escape(replacement)}/"
-        for domain, path, pattern, replacement in exceptions.get(name, [])
-    ]) + "\n"
+    body = [
+        line
+        for platform_id, provider_id in filter_def["parts"]
+        for rule in build_rules(platform_id, provider_id)
+        for line in rule.lines()
+    ]
+    return "\n".join(header + body) + "\n"
 
-def main():
-    rules = json.loads((ROOT / "config/rules.json").read_text())
-    for name, rows in rules.items():
-        (ROOT / "filters" / f"{name}.txt").write_text(render(name, rows), encoding="utf-8", newline="\n")
+
+def outputs() -> dict[Path, str]:
+    return {OUT / f"{f['name']}.txt": render(f) for f in load_config()["filters"]}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true", help="fail if generated files are stale")
+    args = parser.parse_args(argv)
+
+    expected = outputs()
+    stray = sorted(p.name for p in OUT.glob("*.txt") if p not in expected)
+    if args.check:
+        stale = [p.name for p, text in expected.items() if not p.exists() or p.read_bytes() != text.encode()]
+        for name in stale:
+            print(f"stale: filters/{name}", file=sys.stderr)
+        for name in stray:
+            print(f"not generated by config: filters/{name}", file=sys.stderr)
+        return 1 if stale or stray else 0
+
+    OUT.mkdir(exist_ok=True)
+    for path, text in expected.items():
+        path.write_text(text, encoding="utf-8", newline="\n")
+    for name in stray:
+        print(f"warning: filters/{name} is not generated by config", file=sys.stderr)
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -1,0 +1,345 @@
+# Single source of truth for every generated filter.
+#
+# Patterns and replacements are written with plain "/" characters. The generator
+# escapes "/", "$" and "," for AdGuard. Placeholders:
+#   <host>      the route host with dots escaped (one rule is emitted per host)
+#   <path>      an article route's path expression (articles platform only)
+#   <tracking>  optional allow-listed tracking query plus fragment (articles only)
+#
+# Patterns must stay RE2 compatible (no lookarounds, no non-capturing groups) so the
+# rules also work in the MV3 browser extension.
+#
+# Platforms with several routes on one host set `regex_selector = true`: in MV3 only
+# one rule per selector takes effect, so every rule needs its own (disjoint) selector.
+#
+# A route's `reserved` first path segments become value-specific exception rules
+# (@@||host/segment^$urltransform=...) for that route only. `reserved_patterns`
+# become regex exception rules for that route only.
+
+version = "1.1.0"
+
+# --------------------------------------------------------------------------- X
+[platforms.twitter]
+title = "X / Twitter"
+icon = "x"
+regex_selector = true
+
+[[platforms.twitter.routes]]
+id = "status"
+hosts = ["twitter.com", "x.com"]
+# Drops /photo/N, /video/N and other status sub-pages, plus every query parameter.
+pattern = '^https?://(www\.|mobile\.)?<host>/([A-Za-z0-9_]+/status/[0-9]+)(/[a-z]+(/[0-9]+)?)?/?([?#].*)?$'
+
+[[platforms.twitter.routes]]
+id = "web_status"
+hosts = ["twitter.com", "x.com"]
+pattern = '^https?://(www\.|mobile\.)?<host>/i/web/status/([0-9]+)(/[a-z]+(/[0-9]+)?)?/?([?#].*)?$'
+
+[[platforms.twitter.routes]]
+id = "profile"
+hosts = ["twitter.com", "x.com"]
+pattern = '^https?://(www\.|mobile\.)?<host>/([A-Za-z0-9_]+)/?([?#].*)?$'
+reserved = [
+    "about", "account", "bookmarks", "communities", "compose", "download", "explore",
+    "grok", "hashtag", "home", "i", "intent", "jobs", "lists", "login", "logout",
+    "messages", "notifications", "premium", "privacy", "search", "settings", "share",
+    "signup", "topics", "tos",
+]
+
+[platforms.twitter.providers.xitter]
+name = "Xitter"
+home = "https://xitter.cf"
+kind = "Nitter instance"
+routes.status = 'https://xitter.cf/$2'
+routes.web_status = 'https://xitter.cf/i/status/$2'
+routes.profile = 'https://xitter.cf/$2'
+
+[platforms.twitter.providers.fastside]
+name = "Nitter via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live Nitter instances"
+routes.status = 'https://fastsi.de/shitter/$2'
+routes.web_status = 'https://fastsi.de/shitter/i/status/$2'
+routes.profile = 'https://fastsi.de/shitter/$2'
+
+# ------------------------------------------------------------------- Instagram
+[platforms.instagram]
+title = "Instagram"
+icon = "instagram"
+regex_selector = true
+
+[[platforms.instagram.routes]]
+id = "post"
+hosts = ["instagram.com"]
+# /p/, /reel/, /reels/ and /tv/ shortcodes, optionally scoped to a username.
+pattern = '^https?://(www\.|m\.)?<host>/([A-Za-z0-9_.]+/)?(p|reels?|tv)/([A-Za-z0-9_-]+)/?([?#].*)?$'
+reserved = ["share"]
+
+[[platforms.instagram.routes]]
+id = "profile"
+hosts = ["instagram.com"]
+pattern = '^https?://(www\.|m\.)?<host>/([A-Za-z0-9_.]+)/?([?#].*)?$'
+reserved = [
+    "about", "accounts", "api", "challenge", "checkpoint", "developer", "direct",
+    "download", "emails", "explore", "graphql", "legal", "oauth", "p", "privacy",
+    "reel", "reels", "session", "share", "stories", "tv", "web", "your_activity",
+]
+
+[platforms.instagram.providers.imginn]
+name = "Imginn"
+home = "https://imginn.com"
+kind = "Viewer"
+# Imginn serves every post type, reels included, under /p/<shortcode>/.
+routes.post = 'https://imginn.com/p/$4/'
+routes.profile = 'https://imginn.com/$2/'
+
+[platforms.instagram.providers.fastside]
+name = "KittyGram via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live KittyGram instances"
+routes.post = 'https://fastsi.de/kittygram/p/$4'
+routes.profile = 'https://fastsi.de/kittygram/$2'
+
+# ---------------------------------------------------------------------- TikTok
+[platforms.tiktok]
+title = "TikTok"
+icon = "tiktok"
+regex_selector = true
+
+[[platforms.tiktok.routes]]
+id = "video"
+hosts = ["tiktok.com"]
+pattern = '^https?://(www\.|m\.)?<host>/@([\w.-]+)/(video|photo)/([0-9]+)/?([?#].*)?$'
+
+[[platforms.tiktok.routes]]
+id = "video_nouser"
+hosts = ["tiktok.com"]
+pattern = '^https?://(www\.|m\.)?<host>/@/(video|photo)/([0-9]+)/?([?#].*)?$'
+
+[[platforms.tiktok.routes]]
+id = "profile"
+hosts = ["tiktok.com"]
+pattern = '^https?://(www\.|m\.)?<host>/@([\w.-]+)/?([?#].*)?$'
+
+[platforms.tiktok.providers.exporttok]
+name = "ExportTok"
+home = "https://exporttok.com"
+kind = "Viewer"
+routes.video = 'https://exporttok.com/tiktok/viewer/@$2/$4'
+routes.video_nouser = 'https://exporttok.com/tiktok/viewer/@/$3'
+routes.profile = 'https://exporttok.com/tiktok/account/$2'
+
+[platforms.tiktok.providers.fastside]
+name = "ProxiTok via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live ProxiTok instances"
+# ProxiTok needs a username, so @/video/<id> links are left on TikTok.
+routes.video = 'https://fastsi.de/proxitok/@$2/video/$4'
+routes.profile = 'https://fastsi.de/proxitok/@$2'
+
+# ---------------------------------------------------------------------- Reddit
+[platforms.reddit]
+title = "Reddit"
+icon = "reddit"
+regex_selector = true
+
+[[platforms.reddit.routes]]
+id = "gallery"
+hosts = ["reddit.com"]
+# Old Reddit bounces /gallery/ back to new Reddit, so send it to the thread instead.
+pattern = '^https?://((www|new|np|m|amp|i|sh)\.)?<host>/gallery/([A-Za-z0-9]+)/?([?#].*)?$'
+reserved_patterns = [
+    '^https?://((www|new|np|m|amp|i|sh)\.)?reddit\.com/[^#]*[?&]new_reddit=true([&#].*)?$',
+]
+
+[[platforms.reddit.routes]]
+id = "page"
+hosts = ["reddit.com"]
+pattern = '^https?://((www|new|np|m|amp|i|sh)\.)?<host>/(.*)$'
+reserved = [
+    "account", "answers", "api", "appeal", "appeals", "auth", "avatar", "chat",
+    "coins", "community-points", "gallery", "login", "logout", "mail", "media",
+    "message/compose", "mod", "notifications", "poll", "premium", "register",
+    "rpan", "settings", "talk", "topics", "v1", "vault",
+]
+reserved_patterns = [
+    # Share links resolve to the canonical thread, which is then rewritten.
+    '^https?://((www|new|np|m|amp|i|sh)\.)?reddit\.com/(r|u|user)/[A-Za-z0-9_-]+/s/[^/?#]+/?([?#].*)?$',
+    # Escape hatch: append ?new_reddit=true to stay on new Reddit.
+    '^https?://((www|new|np|m|amp|i|sh)\.)?reddit\.com/[^#]*[?&]new_reddit=true([&#].*)?$',
+]
+
+[platforms.reddit.providers.old]
+name = "Old Reddit"
+home = "https://old.reddit.com"
+kind = "Classic first-party interface"
+routes.gallery = 'https://old.reddit.com/comments/$3'
+routes.page = 'https://old.reddit.com/$3'
+
+[platforms.reddit.providers.fastside]
+name = "Redlib via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live Redlib instances"
+routes.gallery = 'https://fastsi.de/libreddit/comments/$3'
+routes.page = 'https://fastsi.de/libreddit/$3'
+
+# -------------------------------------------------------------------- Articles
+# $1 is the URL from "s://" on (so "http$1" rebuilds it), $2 is host plus path.
+[platforms.articles]
+title = "News articles"
+icon = "rss"
+template = '^http(s?://(<path>))<tracking>'
+tracking = '(\?(utm_[\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$'
+
+[[platforms.articles.routes]]
+id = "folha"
+hosts = ["folha.uol.com.br"]
+path = '(www\.|www1\.)?folha\.uol\.com\.br/[^/?#]+/[0-9]{4}/[0-9]{2}/[^/?#]+\.shtml/?'
+
+[[platforms.articles.routes]]
+id = "oglobo"
+hosts = ["oglobo.globo.com"]
+path = '(www\.)?oglobo\.globo\.com/[^?#]+/noticia/[0-9]{4}/[0-9]{2}/[0-9]{2}/[^?#]+\.ghtml/?'
+
+[[platforms.articles.routes]]
+id = "valor"
+hosts = ["valor.globo.com"]
+path = '(www\.)?valor\.globo\.com/[^?#]+/noticia/[0-9]{4}/[0-9]{2}/[0-9]{2}/[^?#]+\.ghtml/?'
+
+[[platforms.articles.routes]]
+id = "nytimes"
+hosts = ["nytimes.com"]
+path = '(www\.)?nytimes\.com/[0-9]{4}/[0-9]{2}/[0-9]{2}/[^?#]+\.html/?'
+
+[[platforms.articles.routes]]
+id = "bloomberg"
+hosts = ["bloomberg.com"]
+path = '(www\.)?bloomberg\.com/news/articles/[0-9]{4}-[0-9]{2}-[0-9]{2}/[^/?#]+/?'
+
+[[platforms.articles.routes]]
+id = "ft"
+hosts = ["ft.com"]
+path = '(www\.)?ft\.com/content/[a-fA-F0-9-]{36}/?'
+
+[[platforms.articles.routes]]
+id = "economist"
+hosts = ["economist.com"]
+path = '(www\.)?economist\.com/[^/?#]+/[0-9]{4}/[0-9]{2}/[0-9]{2}/[^/?#]+/?'
+
+[[platforms.articles.routes]]
+id = "wired"
+hosts = ["wired.com"]
+path = '(www\.)?wired\.com/story/[^/?#]+/?'
+
+[[platforms.articles.routes]]
+id = "theatlantic"
+hosts = ["theatlantic.com"]
+path = '(www\.)?theatlantic\.com/[^?#]+/archive/[0-9]{4}/[0-9]{2}/[^?#]+/[0-9]+/?'
+
+[[platforms.articles.routes]]
+id = "scientificamerican"
+hosts = ["scientificamerican.com"]
+path = '(www\.)?scientificamerican\.com/article/[^/?#]+/?'
+
+[[platforms.articles.routes]]
+id = "hbr"
+hosts = ["hbr.org"]
+path = '(www\.)?hbr\.org/[0-9]{4}/[0-9]{2}/[^/?#]+/?'
+
+[[platforms.articles.routes]]
+id = "washingtonpost"
+hosts = ["washingtonpost.com"]
+path = '(www\.)?washingtonpost\.com/[^?#]+/[0-9]{4}/[0-9]{2}/[0-9]{2}/[^/?#]+/?'
+
+[[platforms.articles.routes]]
+id = "telegraph"
+hosts = ["telegraph.co.uk"]
+path = '(www\.)?telegraph\.co\.uk/[^?#]+/[0-9]{4}/[0-9]{2}/[0-9]{2}/[^/?#]+/?'
+
+[[platforms.articles.routes]]
+id = "fortune"
+hosts = ["fortune.com"]
+path = '(www\.)?fortune\.com/[0-9]{4}/[0-9]{2}/[0-9]{2}/[^/?#]+/?'
+
+# "*" applies the replacement to every article route.
+[platforms.articles.providers.archive]
+name = "archive.today (.is)"
+home = "https://archive.is"
+kind = "Latest snapshot via Memento TimeGate"
+routes."*" = 'https://archive.is/timegate/http$1'
+
+[platforms.articles.providers.archive-ph]
+name = "archive.today (.ph)"
+home = "https://archive.ph"
+kind = "Same archive, mirror domain for networks or DNS resolvers that break .is"
+routes."*" = 'https://archive.ph/timegate/http$1'
+
+[platforms.articles.providers.smry]
+name = "SMRY"
+home = "https://smry.ai"
+kind = "Reader"
+routes."*" = 'https://smry.ai/$2'
+
+[platforms.articles.providers.unwall]
+name = "UnWall"
+home = "https://unwall.app"
+kind = "Reader"
+routes."*" = 'https://unwall.app/$2'
+
+# --------------------------------------------------------------------- Filters
+# File names of existing subscriptions must never change.
+[[filters]]
+name = "twitter"
+parts = [["twitter", "xitter"]]
+
+[[filters]]
+name = "twitter-fastside"
+parts = [["twitter", "fastside"]]
+
+[[filters]]
+name = "instagram"
+parts = [["instagram", "imginn"]]
+
+[[filters]]
+name = "instagram-fastside"
+parts = [["instagram", "fastside"]]
+
+[[filters]]
+name = "tiktok"
+parts = [["tiktok", "exporttok"]]
+
+[[filters]]
+name = "tiktok-fastside"
+parts = [["tiktok", "fastside"]]
+
+[[filters]]
+name = "reddit"
+parts = [["reddit", "old"]]
+
+[[filters]]
+name = "reddit-redlib"
+parts = [["reddit", "fastside"]]
+
+[[filters]]
+name = "social-media"
+parts = [["twitter", "xitter"], ["instagram", "imginn"], ["tiktok", "exporttok"]]
+
+[[filters]]
+name = "social-media-fastside"
+parts = [["twitter", "fastside"], ["instagram", "fastside"], ["tiktok", "fastside"]]
+
+[[filters]]
+name = "archive"
+parts = [["articles", "archive"]]
+
+[[filters]]
+name = "archive-ph"
+parts = [["articles", "archive-ph"]]
+
+[[filters]]
+name = "smry"
+parts = [["articles", "smry"]]
+
+[[filters]]
+name = "unwall"
+parts = [["articles", "unwall"]]

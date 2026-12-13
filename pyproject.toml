@@ -1,6 +1,7 @@
 [project]
 name = "adguard-access-redirector"
-version = "1.0.1"
+version = "1.1.0"
+description = "AdGuard $urltransform filters that open social media and articles in alternative frontends and readers"
 requires-python = ">=3.11"
 
 [dependency-groups]
@@ -8,3 +9,14 @@ dev = ["pytest>=8", "ruff>=0.9"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
