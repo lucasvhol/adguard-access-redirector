@@ -1,6 +1,6 @@
 ! Title: Access Redirector - unwall
 ! Description: Redirects News articles to UnWall.
-! Version: 1.1.0
+! Version: 1.2.0
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/adguard-access-redirector
 ! License: MIT

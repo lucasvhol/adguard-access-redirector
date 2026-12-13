@@ -11,13 +11,15 @@
 [![License: MIT](https://img.shields.io/github/license/lucasvhol/adguard-access-redirector?color=0ea5e9)](LICENSE)
 [![AdGuard filter](https://img.shields.io/badge/AdGuard-%24urltransform-68bc71)](https://adguard.com/kb/general/ad-filtering/create-own-filters/#urltransform-modifier)
 
-[Install](#quick-install) · [Fallbacks](#when-a-provider-goes-down) · [What is redirected](#what-is-redirected) · [Limitations](#known-limitations) · [Development](#development)
+[Install](#quick-install) · [Userscripts](#userscripts) · [Fallbacks](#when-a-provider-goes-down) · [What is redirected](#what-is-redirected) · [Limitations](#known-limitations) · [Development](#development)
 
 </div>
 
 ---
 
-Access Redirector is a set of AdGuard filter lists built only from native `$urltransform` rules. There are no userscripts, no extensions and nothing running in the page. When you open a post, profile or article, AdGuard rewrites the address before the request leaves the browser and you land on the alternative directly.
+Access Redirector is a set of AdGuard filter lists built only from native `$urltransform` rules. When you open a post, profile or article, AdGuard rewrites the address before the request leaves the browser and you land on the alternative directly.
+
+Not on AdGuard? Every list is also published as a [userscript](#userscripts) for Tampermonkey and Violentmonkey, generated from the same rules.
 
 ## Quick install
 
@@ -73,6 +75,41 @@ https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filte
 
 </details>
 
+## Userscripts
+
+For uBlock Origin, Brave or any browser without AdGuard, install a userscript manager and open the userscript with the same name as the list you would have picked. The manager shows an install page and keeps it updated. The same rule applies: **one script per platform**, never a main and a fallback together, and never alongside the AdGuard list.
+
+| Manager | Support |
+|---|---|
+| [Tampermonkey](https://www.tampermonkey.net/) (Chrome, Edge, Firefox, Safari) | ✅ On Chrome 138+ turn on **Allow user scripts** in the extension's details |
+| [Violentmonkey](https://violentmonkey.github.io/) (Firefox) | ✅ |
+| Violentmonkey (Chrome, Brave, Edge) | ❌ Still Manifest V2, which current Chromium browsers no longer run. Use Tampermonkey |
+| Greasemonkey 4 | ⚠️ Page loads are redirected; in-app navigation only on browsers with the Navigation API |
+
+```text
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/twitter.user.js
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/twitter-fastside.user.js
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/instagram.user.js
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/instagram-fastside.user.js
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/tiktok.user.js
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/tiktok-fastside.user.js
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/reddit.user.js
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/reddit-redlib.user.js
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/social-media.user.js
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/social-media-fastside.user.js
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/archive.user.js
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/archive-ph.user.js
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/smry.user.js
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/unwall.user.js
+```
+
+How it differs from the AdGuard lists:
+
+- **It runs after the request.** A userscript cannot rewrite a request, so the original site starts loading and is replaced at `document-start`, before it renders. You may see the original address for a moment.
+- **It also catches in-app navigation.** X, Instagram, TikTok and Reddit change pages without reloading. AdGuard only sees real page loads, but the userscript also redirects these, using the Navigation API, or `history.pushState` where that API is missing.
+- **Same rules, same exceptions.** Each script carries the exact patterns, replacements, reserved paths and `?new_reddit=true` escape hatch of its list, and the test suite runs every filter test case against the generated scripts.
+- **Opting out for one page.** Disable the script for that site in your manager.
+
 ## When a provider goes down
 
 AdGuard cannot test whether a website is up, so a single list cannot fail over on its own. This project gives you two ways out.
@@ -117,7 +154,8 @@ To stay on new Reddit for one page, add `?new_reddit=true` to the address.
 | AdGuard for Windows, Mac, Android (CoreLibs 1.17+) | ✅ |
 | AdGuard Browser Extension 5.5+ (MV2 and MV3) | ✅ Rules stay RE2-compatible for MV3 |
 | AdGuard for iOS, Safari, AdGuard DNS, AdGuard Home | ❌ No `$urltransform` |
-| uBlock Origin, Brave, other blockers | ❌ `$urltransform` is AdGuard-only |
+| uBlock Origin, Brave, other blockers | ❌ `$urltransform` is AdGuard-only. Use the [userscripts](#userscripts) |
+| Tampermonkey, Violentmonkey (Firefox) | ✅ Through the [userscripts](#userscripts) |
 
 ## Known limitations
 
@@ -159,24 +197,27 @@ Pause AdGuard protection for that site, or add `@@||example.com^$urltransform` t
 
 ## Development
 
-Everything is generated from one file, [`config/redirector.toml`](config/redirector.toml). It holds the version, every platform's routes and reserved paths, every provider's replacement URLs and the list of published filters. Patterns are written with plain `/`; the generator adds AdGuard escaping.
+Everything, filter lists and userscripts, is generated from one file, [`config/redirector.toml`](config/redirector.toml). It holds the version, every platform's routes and reserved paths, every provider's replacement URLs and the list of published filters. Patterns are written with plain `/`; the generator adds AdGuard escaping.
 
 ```bash
-uv run python scripts/generate_filters.py           # regenerate filters/*.txt
-uv run python scripts/generate_filters.py --check   # fail if filters/ is stale (CI)
-uv run pytest -q                                     # simulate every filter against real URLs
+uv run python scripts/generate_filters.py           # regenerate filters/*.txt and userscripts/*.user.js
+uv run python scripts/generate_filters.py --check   # fail if either is stale (CI)
+uv run pytest -q                                     # simulate every filter, and run every userscript in Node
 uv run ruff check .
 ```
 
 | Path | Purpose |
 |---|---|
 | `config/redirector.toml` | Version, routes, reserved paths, providers and filter definitions |
-| `scripts/generate_filters.py` | Builds `filters/*.txt`, with `--check` for CI |
+| `scripts/generate_filters.py` | Builds `filters/*.txt` and `userscripts/*.user.js`, with `--check` for CI |
+| `scripts/userscript_engine.js` | Runtime shared by every userscript; the generator inserts each list's rules |
 | `tests/test_rules.py` | Parses the generated lists and simulates AdGuard matching, exceptions and redirect loops |
+| `tests/test_userscripts.py` | Runs the generated userscripts in Node against the same cases (needs Node.js) |
 | `filters/` | Generated subscriptions (committed, never edit by hand) |
+| `userscripts/` | Generated userscripts (committed, never edit by hand) |
 | `assets/` | Project icon |
 
-To add a provider, add a `[platforms.<id>.providers.<name>]` table with one replacement per route, add a `[[filters]]` entry, regenerate, and add test cases. Existing filter file names must never change, because they are subscription URLs.
+To add a provider, add a `[platforms.<id>.providers.<name>]` table with one replacement per route, add a `[[filters]]` entry, regenerate, and add test cases. Existing filter and userscript file names must never change, because they are subscription and update URLs.
 
 ## Credits
 

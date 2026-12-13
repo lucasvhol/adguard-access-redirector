@@ -1,6 +1,6 @@
 [project]
 name = "adguard-access-redirector"
-version = "1.1.0"
+version = "1.2.0"
 description = "AdGuard $urltransform filters that open social media and articles in alternative frontends and readers"
 requires-python = ">=3.11"
 

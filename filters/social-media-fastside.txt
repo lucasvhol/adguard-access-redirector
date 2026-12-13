@@ -1,6 +1,6 @@
 ! Title: Access Redirector - social-media-fastside
 ! Description: Redirects X / Twitter to Nitter via Fastside; Instagram to KittyGram via Fastside; TikTok to ProxiTok via Fastside.
-! Version: 1.1.0
+! Version: 1.2.0
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/adguard-access-redirector
 ! License: MIT
