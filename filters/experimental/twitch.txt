@@ -1,0 +1,37 @@
+! Title: Reroute Web (experimental) - twitch
+! Description: Redirects Twitch to SafeTwitch via Fastside.
+! Version: 1.4.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3,25})\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/bits^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/broadcast^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/creatorcamp^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/directory^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/downloads^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/drops^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/friends^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/inventory^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/jobs^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/login^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/logout^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/messages^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/moderator^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/p^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/payments^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/popout^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/prime^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/privacy^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/search^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/settings^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/signup^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/store^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/subscriptions^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/turbo^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/videos^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+@@||twitch.tv/wallet^$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3\,25})\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/\$2/
+/^https?:\/\/(www\.|m\.)?twitch\.tv\/videos\/([0-9]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/videos\/([0-9]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/videos\/\$2/
+/^https?:\/\/(www\.|m\.)?twitch\.tv\/[A-Za-z0-9_]{3,25}\/clip\/([A-Za-z0-9_-]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?twitch\.tv\/[A-Za-z0-9_]{3\,25}\/clip\/([A-Za-z0-9_-]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/clip\/\$2/
+/^https?:\/\/clips\.twitch\.tv\/([A-Za-z0-9_-]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/clips\.twitch\.tv\/([A-Za-z0-9_-]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/safetwitch\/clip\/\$1/

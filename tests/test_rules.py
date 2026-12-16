@@ -36,8 +36,8 @@ def selector_matches(selector: str, url: str) -> bool:
 def parse(name: str) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     rules, exceptions = [], []
     for line in (ROOT / "filters" / f"{name}.txt").read_text().splitlines():
-        if line.startswith("!") or not line:
-            continue
+        if line.startswith("!") or not line or "#%#" in line:
+            continue  # comments and the search box handoff's JavaScript rule
         selector, value = line.rsplit("$urltransform=", 1)
         if selector.startswith("@@"):
             exceptions.append((selector[2:], value))

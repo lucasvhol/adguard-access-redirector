@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - youtube (uBlock Origin)
+! Description: Redirects YouTube to Invidious via Fastside. Backups: Piped via Fastside.
+! Version: 1.4.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/reroute-web-experimental.resources.js in uBO's userResourcesLocation. See README.
+youtube.com,youtu.be##+js(reroute-web-experimental, youtube)

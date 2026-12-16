@@ -1,0 +1,12 @@
+! Title: Reroute Web (experimental) - youtube
+! Description: Redirects YouTube to Invidious via Fastside.
+! Version: 1.4.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/(www\.|m\.)?youtube\.com\/watch\?(.*&)?v=([A-Za-z0-9_-]{11})([&#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?youtube\.com\/watch\?(.*&)?v=([A-Za-z0-9_-]{11})([&#].*)?\$/https:\/\/fastsi.de\/invidious\/watch?v=\$3/
+/^https?:\/\/(www\.|m\.)?youtube\.com\/(shorts|live)\/([A-Za-z0-9_-]{11})\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?youtube\.com\/(shorts|live)\/([A-Za-z0-9_-]{11})\/?([?#].*)?\$/https:\/\/fastsi.de\/invidious\/watch?v=\$3/
+/^https?:\/\/(www\.)?youtu\.be\/([A-Za-z0-9_-]{11})\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.)?youtu\.be\/([A-Za-z0-9_-]{11})\/?([?#].*)?\$/https:\/\/fastsi.de\/invidious\/watch?v=\$2/
+/^https?:\/\/(www\.|m\.)?youtube\.com\/(@[A-Za-z0-9_.-]+|channel\/UC[A-Za-z0-9_-]{22})\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?youtube\.com\/(@[A-Za-z0-9_.-]+|channel\/UC[A-Za-z0-9_-]{22})\/?([?#].*)?\$/https:\/\/fastsi.de\/invidious\/\$2/
+/^https?:\/\/(www\.|m\.)?youtube\.com\/playlist\?(.*&)?list=([A-Za-z0-9_-]+)([&#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?youtube\.com\/playlist\?(.*&)?list=([A-Za-z0-9_-]+)([&#].*)?\$/https:\/\/fastsi.de\/invidious\/playlist?list=\$3/

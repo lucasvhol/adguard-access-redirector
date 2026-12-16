@@ -1,0 +1,454 @@
+# Experimental providers, published separately from the stable lists in redirector.toml.
+#
+# Same schema as redirector.toml. This file may:
+#   - add providers to a platform defined in redirector.toml (routes are reused from there);
+#   - define new platforms with their own routes and providers.
+# It may not change a stable platform's routes or redefine a stable provider. Generated files go
+# to filters/experimental/, userscripts/experimental/ and ubo/experimental/, so the stable
+# subscriptions stay byte-for-byte unchanged.
+#
+# Extra provider keys used here:
+#   handoff  Viewer with no deep links, only a search box. The replacement points at the viewer
+#            with "#reroute=<value>"; the handoff script that ships in the same userscript,
+#            uBO list and AdGuard list types <value> into `input` and clicks `submit` (or submits
+#            the input's form). The selectors were written from the sites' public descriptions,
+#            not from a live DOM, so they may need adjusting.
+#   adguard  false leaves the provider out of the AdGuard lists, for redirects that need the
+#            userscript's loop guard (AdGuard cannot tell that a site sent the user back).
+#
+# Every provider here comes from https://fmhy.net/social-media-tools. See README "Experimental".
+
+version = "1.4.0"
+
+# --------------------------------------------------------------------------- X
+# TwStalker mirrors X's paths (/user, /user/status/ID); checked on a live profile page.
+[platforms.twitter.providers.twstalker]
+name = "TwStalker"
+home = "https://twstalker.com"
+kind = "Viewer"
+fallbacks = ["xcancel", "nitter"]
+routes.status = 'https://twstalker.com/$2'
+routes.profile = 'https://twstalker.com/$2'
+
+# Sotwe has profile pages (/user) but no per-post permalinks, so posts are left alone.
+[platforms.twitter.providers.sotwe]
+name = "Sotwe"
+home = "https://www.sotwe.com"
+kind = "Viewer"
+fallbacks = ["twstalker"]
+routes.profile = 'https://www.sotwe.com/$2'
+
+# ------------------------------------------------------------------- Instagram
+# Dumpor serves profiles at /v/<user>/. It has no post paths, so posts are left alone.
+[platforms.instagram.providers.dumpor]
+name = "Dumpor"
+home = "https://dumpor.io"
+kind = "Viewer"
+fallbacks = ["imginn"]
+routes.profile = 'https://dumpor.io/v/$2/'
+
+[platforms.instagram.providers.anonyig]
+name = "AnonyIG"
+home = "https://anonyig.com"
+kind = "Viewer (search box handoff)"
+fallbacks = ["imginn"]
+handoff = { input = 'input[type="text"], input[type="search"], input:not([type])' }
+routes.profile = 'https://anonyig.com/#reroute=$2'
+
+# ---------------------------------------------------------------------- TikTok
+# EinzzTools has one input for "@username, user ID, video link or short link" and no deep links.
+# Only public lookups are handed off; its optional TikTok session ID field is never touched.
+[platforms.tiktok.providers.einzz]
+name = "EinzzTools"
+home = "https://einzzcookie.org"
+kind = "Viewer (search box handoff)"
+fallbacks = ["exporttok"]
+handoff = { input = 'input[type="text"], input[type="search"], input[type="url"], input:not([type])' }
+routes.video = 'https://einzzcookie.org/#reroute=https://www.tiktok.com/@$2/$3/$4'
+routes.video_nouser = 'https://einzzcookie.org/#reroute=https://www.tiktok.com/@/$2/$3'
+routes.profile = 'https://einzzcookie.org/#reroute=@$2'
+
+[platforms.tiktok.providers.tikvib]
+name = "TikVib"
+home = "https://www.tikvib.com"
+kind = "Viewer (search box handoff)"
+fallbacks = ["exporttok"]
+handoff = { input = 'input[type="text"], input[type="search"], input[type="url"], input:not([type])' }
+routes.video = 'https://www.tikvib.com/#reroute=https://www.tiktok.com/@$2/$3/$4'
+routes.profile = 'https://www.tikvib.com/#reroute=$2'
+
+[platforms.tiktok.providers.peekprofile]
+name = "PeekProfile"
+home = "https://peekprofile.com"
+kind = "Profile viewer (search box handoff)"
+fallbacks = ["exporttok"]
+handoff = { input = 'input[type="text"], input[type="search"], input:not([type])' }
+routes.profile = 'https://peekprofile.com/#reroute=$2'
+
+# -------------------------------------------------------------------- Facebook
+[platforms.facebook]
+title = "Facebook"
+icon = "facebook"
+regex_selector = true
+
+[[platforms.facebook.routes]]
+id = "profile_id"
+hosts = ["facebook.com"]
+pattern = '^https?://(www\.|m\.|web\.|mbasic\.)?<host>/profile\.php\?(.*&)?id=([0-9]+)([&#].*)?$'
+
+[[platforms.facebook.routes]]
+id = "profile"
+hosts = ["facebook.com"]
+# Facebook usernames are at least 5 characters of letters, digits and dots.
+pattern = '^https?://(www\.|m\.|web\.|mbasic\.)?<host>/([A-Za-z0-9.]{5,50})/?([?#].*)?$'
+reserved = [
+    "about", "ads", "bookmarks", "business", "checkpoint", "dialog", "events", "friends",
+    "fundraisers", "gaming", "groups", "hashtag", "help", "home.php", "legal", "login",
+    "login.php", "logout", "marketplace", "media", "memories", "messages", "notifications",
+    "pages", "people", "permalink.php", "photo.php", "places", "plugins", "policies", "policy",
+    "privacy", "profile.php", "recover", "reels", "saved", "search", "settings", "sharer",
+    "sharer.php", "signup", "stories", "story.php", "terms", "video", "videos", "watch",
+]
+
+[platforms.facebook.providers.peekvoya]
+name = "PeekVoya"
+home = "https://peekvoya.com"
+kind = "Public profile and page viewer (search box handoff)"
+handoff = { input = 'input[type="text"], input[type="search"], input[type="url"], input:not([type])' }
+routes.profile_id = 'https://peekvoya.com/#reroute=$3'
+routes.profile = 'https://peekvoya.com/#reroute=https://www.facebook.com/$2'
+
+# ------------------------------------------------------------------- Pinterest
+[platforms.pinterest]
+title = "Pinterest"
+icon = "pinterest"
+regex_selector = true
+
+[[platforms.pinterest.routes]]
+id = "pin"
+hosts = [
+    "pinterest.com", "pinterest.co.uk", "pinterest.ca", "pinterest.com.au", "pinterest.de",
+    "pinterest.fr", "pinterest.es", "pinterest.it", "pinterest.pt", "pinterest.com.mx", "pinterest.jp",
+]
+pattern = '^https?://([a-z]{2}\.|www\.)?<host>/pin/([A-Za-z0-9_-]+)/?([?#].*)?$'
+
+[[platforms.pinterest.routes]]
+id = "board"
+hosts = [
+    "pinterest.com", "pinterest.co.uk", "pinterest.ca", "pinterest.com.au", "pinterest.de",
+    "pinterest.fr", "pinterest.es", "pinterest.it", "pinterest.pt", "pinterest.com.mx", "pinterest.jp",
+]
+# A profile (/user/) or one of its boards (/user/board/).
+pattern = '^https?://([a-z]{2}\.|www\.)?<host>/([A-Za-z0-9_]{3,30})(/([A-Za-z0-9_-]+))?/?([?#].*)?$'
+reserved = [
+    "_", "about", "ads", "analytics", "business", "categories", "convert", "discover", "edit",
+    "explore", "help", "homefeed", "ideas", "idea-pin-builder", "inbox", "invite", "login",
+    "logout", "messages", "news_hub", "notifications", "oauth", "offsite", "password", "pin",
+    "pin-builder", "policy", "privacy", "resource", "search", "secure", "settings", "shopping",
+    "signup", "terms", "today", "topics", "videos",
+]
+
+# Pinless (https://github.com/bunk-im/pinless) routes: /pin/:id, /:username/, /:username/:board.
+[platforms.pinterest.providers.pinless]
+name = "Pinless"
+home = "https://pinterest.bunk.im"
+kind = "Open-source Pinterest frontend"
+fallbacks = ["pinless-fsky", "pinless-nadeko", "pinless-ptc"]
+routes.pin = 'https://pinterest.bunk.im/pin/$2'
+routes.board = 'https://pinterest.bunk.im/$2/$4'
+
+# Backups only: the other clearnet instances from Pinless' instances.json.
+[platforms.pinterest.providers.pinless-fsky]
+name = "Pinless (fsky.io)"
+home = "https://pinterest.fsky.io"
+kind = "Pinless instance"
+routes.pin = 'https://pinterest.fsky.io/pin/$2'
+routes.board = 'https://pinterest.fsky.io/$2/$4'
+
+[platforms.pinterest.providers.pinless-nadeko]
+name = "Pinless (nadeko.net)"
+home = "https://pinless.nadeko.net"
+kind = "Pinless instance"
+routes.pin = 'https://pinless.nadeko.net/pin/$2'
+routes.board = 'https://pinless.nadeko.net/$2/$4'
+
+[platforms.pinterest.providers.pinless-ptc]
+name = "Pinless (pussthecat.org)"
+home = "https://pinless.pussthecat.org"
+kind = "Pinless instance"
+routes.pin = 'https://pinless.pussthecat.org/pin/$2'
+routes.board = 'https://pinless.pussthecat.org/$2/$4'
+
+# ---------------------------------------------------------------------- Tumblr
+[platforms.tumblr]
+title = "Tumblr"
+icon = "tumblr"
+regex_selector = true
+
+[[platforms.tumblr.routes]]
+id = "www"
+hosts = ["tumblr.com"]
+# www.tumblr.com/<blog> and www.tumblr.com/<blog>/<post id>/<slug>.
+pattern = '^https?://(www\.)?<host>/([A-Za-z0-9-]+)(/[0-9]+(/[A-Za-z0-9-]*)?)?/?([?#].*)?$'
+reserved = [
+    "about", "abuse", "account", "activity", "apps", "blog", "business", "communities",
+    "dashboard", "developers", "docs", "explore", "following", "help", "inbox", "jobs", "likes",
+    "live", "login", "logout", "mega-editor", "new", "oauth", "policy", "premium", "press",
+    "privacy", "reblog", "register", "search", "settings", "support", "tagged", "tips",
+    "tumblr-mart",
+]
+
+[[platforms.tumblr.routes]]
+id = "subdomain"
+hosts = ["tumblr.com"]
+# <blog>.tumblr.com/ and <blog>.tumblr.com/post/<post id>/<slug>.
+pattern = '^https?://([a-z0-9-]+)\.<host>/(post/([0-9]+(/[A-Za-z0-9-]*)?))?/?([?#].*)?$'
+reserved_patterns = [
+    '^https?://(www|api|assets|static|media|help|embed|safe|px|href|platform)\.tumblr\.com/',
+]
+
+[platforms.tumblr.providers.fastside]
+name = "PriviBlur via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live PriviBlur instances"
+fallbacks = ["priviblur-bloat"]
+routes.www = 'https://fastsi.de/priviblur/$2$3'
+routes.subdomain = 'https://fastsi.de/priviblur/$1/$3'
+
+# Backup only.
+[platforms.tumblr.providers.priviblur-bloat]
+name = "PriviBlur (bloat.cat)"
+home = "https://pb.bloat.cat"
+kind = "PriviBlur instance"
+routes.www = 'https://pb.bloat.cat/$2$3'
+routes.subdomain = 'https://pb.bloat.cat/$1/$3'
+
+# --------------------------------------------------------------------- YouTube
+[platforms.youtube]
+title = "YouTube"
+icon = "youtube"
+regex_selector = true
+
+[[platforms.youtube.routes]]
+id = "watch"
+hosts = ["youtube.com"]
+# Keeps only the video ID: playlist, timestamp and tracking parameters are dropped.
+pattern = '^https?://(www\.|m\.)?<host>/watch\?(.*&)?v=([A-Za-z0-9_-]{11})([&#].*)?$'
+
+[[platforms.youtube.routes]]
+id = "shorts"
+hosts = ["youtube.com"]
+pattern = '^https?://(www\.|m\.)?<host>/(shorts|live)/([A-Za-z0-9_-]{11})/?([?#].*)?$'
+
+[[platforms.youtube.routes]]
+id = "short_link"
+hosts = ["youtu.be"]
+pattern = '^https?://(www\.)?<host>/([A-Za-z0-9_-]{11})/?([?#].*)?$'
+
+[[platforms.youtube.routes]]
+id = "channel"
+hosts = ["youtube.com"]
+pattern = '^https?://(www\.|m\.)?<host>/(@[A-Za-z0-9_.-]+|channel/UC[A-Za-z0-9_-]{22})/?([?#].*)?$'
+
+[[platforms.youtube.routes]]
+id = "playlist"
+hosts = ["youtube.com"]
+pattern = '^https?://(www\.|m\.)?<host>/playlist\?(.*&)?list=([A-Za-z0-9_-]+)([&#].*)?$'
+
+[platforms.youtube.providers.fastside]
+name = "Invidious via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live Invidious instances"
+fallbacks = ["piped"]
+routes.watch = 'https://fastsi.de/invidious/watch?v=$3'
+routes.shorts = 'https://fastsi.de/invidious/watch?v=$3'
+routes.short_link = 'https://fastsi.de/invidious/watch?v=$2'
+routes.channel = 'https://fastsi.de/invidious/$2'
+routes.playlist = 'https://fastsi.de/invidious/playlist?list=$3'
+
+# Backup only. Both go through Fastside, so this only helps when every Invidious instance is down;
+# the backup check probes fastsi.de itself, so in practice it rarely triggers.
+[platforms.youtube.providers.piped]
+name = "Piped via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live Piped instances"
+routes.watch = 'https://fastsi.de/piped/watch?v=$3'
+routes.shorts = 'https://fastsi.de/piped/watch?v=$3'
+routes.short_link = 'https://fastsi.de/piped/watch?v=$2'
+routes.playlist = 'https://fastsi.de/piped/playlist?list=$3'
+
+# ---------------------------------------------------------------------- Twitch
+[platforms.twitch]
+title = "Twitch"
+icon = "twitch"
+regex_selector = true
+
+[[platforms.twitch.routes]]
+id = "channel"
+hosts = ["twitch.tv"]
+pattern = '^https?://(www\.|m\.)?<host>/([A-Za-z0-9_]{3,25})/?([?#].*)?$'
+reserved = [
+    "bits", "broadcast", "creatorcamp", "directory", "downloads", "drops", "friends", "inventory",
+    "jobs", "login", "logout", "messages", "moderator", "p", "payments", "popout", "prime",
+    "privacy", "search", "settings", "signup", "store", "subscriptions", "turbo", "videos",
+    "wallet",
+]
+
+[[platforms.twitch.routes]]
+id = "vod"
+hosts = ["twitch.tv"]
+pattern = '^https?://(www\.|m\.)?<host>/videos/([0-9]+)/?([?#].*)?$'
+
+[[platforms.twitch.routes]]
+id = "clip"
+hosts = ["twitch.tv"]
+pattern = '^https?://(www\.|m\.)?<host>/[A-Za-z0-9_]{3,25}/clip/([A-Za-z0-9_-]+)/?([?#].*)?$'
+
+[[platforms.twitch.routes]]
+id = "clips_host"
+hosts = ["twitch.tv"]
+pattern = '^https?://clips\.<host>/([A-Za-z0-9_-]+)/?([?#].*)?$'
+
+# SafeTwitch and Twineo paths follow LibRedirect's mapping (clips under /clip/<slug>).
+[platforms.twitch.providers.fastside]
+name = "SafeTwitch via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live SafeTwitch instances"
+fallbacks = ["twineo"]
+routes.channel = 'https://fastsi.de/safetwitch/$2'
+routes.vod = 'https://fastsi.de/safetwitch/videos/$2'
+routes.clip = 'https://fastsi.de/safetwitch/clip/$2'
+routes.clips_host = 'https://fastsi.de/safetwitch/clip/$1'
+
+# Backup only.
+[platforms.twitch.providers.twineo]
+name = "Twineo (drgns.space)"
+home = "https://twineo.drgns.space"
+kind = "Twineo instance"
+routes.channel = 'https://twineo.drgns.space/$2'
+routes.vod = 'https://twineo.drgns.space/videos/$2'
+routes.clip = 'https://twineo.drgns.space/clip/$2'
+routes.clips_host = 'https://twineo.drgns.space/clip/$1'
+
+# --------------------------------------------------------------------- Bluesky
+[platforms.bluesky]
+title = "Bluesky"
+icon = "bluesky"
+regex_selector = true
+
+[[platforms.bluesky.routes]]
+id = "post"
+hosts = ["bsky.app"]
+pattern = '^https?://(www\.)?<host>/profile/([A-Za-z0-9.:_-]+)/post/([A-Za-z0-9]+)/?([?#].*)?$'
+
+[[platforms.bluesky.routes]]
+id = "profile"
+hosts = ["bsky.app"]
+pattern = '^https?://(www\.)?<host>/profile/([A-Za-z0-9.:_-]+)/?([?#].*)?$'
+
+# WitchSky is a Bluesky client that keeps bsky.app's /profile/<handle>[/post/<id>] paths.
+[platforms.bluesky.providers.witchsky]
+name = "WitchSky"
+home = "https://witchsky.app"
+kind = "Alternative Bluesky client"
+fallbacks = ["skyview"]
+routes.post = 'https://witchsky.app/profile/$2/post/$3'
+routes.profile = 'https://witchsky.app/profile/$2'
+
+# Backup only, posts only: Skyview renders a thread from its bsky.app URL.
+[platforms.bluesky.providers.skyview]
+name = "Skyview"
+home = "https://skyview.social"
+kind = "Thread viewer"
+routes.post = 'https://skyview.social/?url=https://bsky.app/profile/$2/post/$3'
+
+# -------------------------------------------------------------------- Telegram
+[platforms.telegram]
+title = "Telegram"
+icon = "telegram"
+regex_selector = true
+
+[[platforms.telegram.routes]]
+id = "channel"
+hosts = ["t.me", "telegram.me"]
+# Public usernames are 4 to 32 characters; invite links (/+..., /joinchat/...) never match.
+pattern = '^https?://(www\.)?<host>/([A-Za-z][A-Za-z0-9_]{3,31})(/[0-9]+)?/?([?#].*)?$'
+reserved = [
+    "addemoji", "addlist", "addstickers", "addtheme", "boost", "confirmphone", "contact",
+    "giftcode", "invoice", "joinchat", "login", "proxy", "setlanguage", "share", "socks",
+]
+
+# Telegram's own web preview. It only exists for public channels: for users, bots and groups
+# t.me/s/<name> sends the browser back to t.me/<name>. The userscript and uBO loop guard stops
+# there; AdGuard has no such guard, so this provider is left out of the AdGuard lists.
+[platforms.telegram.providers.preview]
+name = "Telegram web preview"
+home = "https://t.me"
+kind = "First-party public channel preview"
+adguard = false
+routes.channel = 'https://t.me/s/$2$3'
+
+# --------------------------------------------------------------------- Filters
+[[filters]]
+name = "twitter-twstalker"
+parts = [["twitter", "twstalker"]]
+
+[[filters]]
+name = "twitter-sotwe"
+parts = [["twitter", "sotwe"]]
+
+[[filters]]
+name = "instagram-dumpor"
+parts = [["instagram", "dumpor"]]
+
+[[filters]]
+name = "instagram-anonyig"
+parts = [["instagram", "anonyig"]]
+
+[[filters]]
+name = "tiktok-einzz"
+parts = [["tiktok", "einzz"]]
+
+[[filters]]
+name = "tiktok-tikvib"
+parts = [["tiktok", "tikvib"]]
+
+[[filters]]
+name = "tiktok-peekprofile"
+parts = [["tiktok", "peekprofile"]]
+
+[[filters]]
+name = "facebook"
+parts = [["facebook", "peekvoya"]]
+
+[[filters]]
+name = "pinterest"
+parts = [["pinterest", "pinless"]]
+
+[[filters]]
+name = "tumblr"
+parts = [["tumblr", "fastside"]]
+
+[[filters]]
+name = "youtube"
+parts = [["youtube", "fastside"]]
+
+[[filters]]
+name = "twitch"
+parts = [["twitch", "fastside"]]
+
+[[filters]]
+name = "bluesky"
+parts = [["bluesky", "witchsky"]]
+
+[[filters]]
+name = "telegram"
+parts = [["telegram", "preview"]]
+
+# Every new platform except YouTube, which is the most likely to be unwanted.
+[[filters]]
+name = "new-platforms"
+parts = [
+    ["facebook", "peekvoya"], ["pinterest", "pinless"], ["tumblr", "fastside"],
+    ["twitch", "fastside"], ["bluesky", "witchsky"], ["telegram", "preview"],
+]

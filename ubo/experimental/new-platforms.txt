@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - new-platforms (uBlock Origin)
+! Description: Redirects Facebook to PeekVoya; Pinterest to Pinless; Tumblr to PriviBlur via Fastside; Twitch to SafeTwitch via Fastside; Bluesky to WitchSky; Telegram to Telegram web preview. Backups: Pinless (fsky.io), Pinless (nadeko.net), Pinless (pussthecat.org), PriviBlur (bloat.cat), Twineo (drgns.space), Skyview.
+! Version: 1.4.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/reroute-web-experimental.resources.js in uBO's userResourcesLocation. See README.
+facebook.com,pinterest.com,pinterest.co.uk,pinterest.ca,pinterest.com.au,pinterest.de,pinterest.fr,pinterest.es,pinterest.it,pinterest.pt,pinterest.com.mx,pinterest.jp,tumblr.com,twitch.tv,bsky.app,t.me,telegram.me,peekvoya.com##+js(reroute-web-experimental, new-platforms)
