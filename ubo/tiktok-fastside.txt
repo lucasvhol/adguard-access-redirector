@@ -1,0 +1,8 @@
+! Title: Reroute Web - tiktok-fastside (uBlock Origin)
+! Description: Redirects TikTok to ProxiTok via Fastside. Backups: ExportTok.
+! Version: 1.3.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/reroute-web.resources.js in uBO's userResourcesLocation. See README.
+tiktok.com##+js(reroute-web, tiktok-fastside)

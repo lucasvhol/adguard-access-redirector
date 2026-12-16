@@ -1,8 +1,8 @@
-! Title: Access Redirector - reddit-redlib
+! Title: Reroute Web - reddit-redlib
 ! Description: Redirects Reddit to Redlib via Fastside.
-! Version: 1.2.0
+! Version: 1.3.0
 ! Expires: 1 day
-! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT
 ! Trusted filter required. See README.
 /^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/gallery\/([A-Za-z0-9]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/((www|new|np|m|amp|i|sh)\.)?reddit\.com\/gallery\/([A-Za-z0-9]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/libreddit\/comments\/\$3/

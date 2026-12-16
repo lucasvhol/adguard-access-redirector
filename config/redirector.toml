@@ -12,11 +12,15 @@
 # Platforms with several routes on one host set `regex_selector = true`: in MV3 only
 # one rule per selector takes effect, so every rule needs its own (disjoint) selector.
 #
+# A provider's `fallbacks` are tried in order by the userscripts and the uBlock Origin
+# scriptlet when the provider does not answer. AdGuard $urltransform lists cannot test
+# whether a site is up, so they always use the provider itself.
+#
 # A route's `reserved` first path segments become value-specific exception rules
 # (@@||host/segment^$urltransform=...) for that route only. `reserved_patterns`
 # become regex exception rules for that route only.
 
-version = "1.2.0"
+version = "1.3.0"
 
 # --------------------------------------------------------------------------- X
 [platforms.twitter]
@@ -50,6 +54,7 @@ reserved = [
 name = "Xitter"
 home = "https://xitter.cf"
 kind = "Nitter instance"
+fallbacks = ["xcancel", "nitter", "fastside"]
 routes.status = 'https://xitter.cf/$2'
 routes.web_status = 'https://xitter.cf/i/status/$2'
 routes.profile = 'https://xitter.cf/$2'
@@ -58,9 +63,27 @@ routes.profile = 'https://xitter.cf/$2'
 name = "Nitter via Fastside"
 home = "https://fastsi.de"
 kind = "Auto-failover across live Nitter instances"
+fallbacks = ["xcancel", "nitter", "xitter"]
 routes.status = 'https://fastsi.de/shitter/$2'
 routes.web_status = 'https://fastsi.de/shitter/i/status/$2'
 routes.profile = 'https://fastsi.de/shitter/$2'
+
+# Backups only: not published as lists of their own.
+[platforms.twitter.providers.xcancel]
+name = "XCancel"
+home = "https://xcancel.com"
+kind = "Nitter instance"
+routes.status = 'https://xcancel.com/$2'
+routes.web_status = 'https://xcancel.com/i/status/$2'
+routes.profile = 'https://xcancel.com/$2'
+
+[platforms.twitter.providers.nitter]
+name = "nitter.net"
+home = "https://nitter.net"
+kind = "Upstream Nitter instance"
+routes.status = 'https://nitter.net/$2'
+routes.web_status = 'https://nitter.net/i/status/$2'
+routes.profile = 'https://nitter.net/$2'
 
 # ------------------------------------------------------------------- Instagram
 [platforms.instagram]
@@ -89,6 +112,7 @@ reserved = [
 name = "Imginn"
 home = "https://imginn.com"
 kind = "Viewer"
+fallbacks = ["fastside"]
 # Imginn serves every post type, reels included, under /p/<shortcode>/.
 routes.post = 'https://imginn.com/p/$4/'
 routes.profile = 'https://imginn.com/$2/'
@@ -97,6 +121,7 @@ routes.profile = 'https://imginn.com/$2/'
 name = "KittyGram via Fastside"
 home = "https://fastsi.de"
 kind = "Auto-failover across live KittyGram instances"
+fallbacks = ["imginn"]
 routes.post = 'https://fastsi.de/kittygram/p/$4'
 routes.profile = 'https://fastsi.de/kittygram/$2'
 
@@ -125,6 +150,7 @@ pattern = '^https?://(www\.|m\.)?<host>/@([\w.-]+)/?([?#].*)?$'
 name = "ExportTok"
 home = "https://exporttok.com"
 kind = "Viewer"
+fallbacks = ["fastside"]
 routes.video = 'https://exporttok.com/tiktok/viewer/@$2/$4'
 routes.video_nouser = 'https://exporttok.com/tiktok/viewer/@/$3'
 routes.profile = 'https://exporttok.com/tiktok/account/$2'
@@ -133,6 +159,7 @@ routes.profile = 'https://exporttok.com/tiktok/account/$2'
 name = "ProxiTok via Fastside"
 home = "https://fastsi.de"
 kind = "Auto-failover across live ProxiTok instances"
+fallbacks = ["exporttok"]
 # ProxiTok needs a username, so @/video/<id> links are left on TikTok.
 routes.video = 'https://fastsi.de/proxitok/@$2/video/$4'
 routes.profile = 'https://fastsi.de/proxitok/@$2'
@@ -180,6 +207,7 @@ routes.page = 'https://old.reddit.com/$3'
 name = "Redlib via Fastside"
 home = "https://fastsi.de"
 kind = "Auto-failover across live Redlib instances"
+fallbacks = ["old"]
 routes.gallery = 'https://fastsi.de/libreddit/comments/$3'
 routes.page = 'https://fastsi.de/libreddit/$3'
 
@@ -266,24 +294,41 @@ path = '(www\.)?fortune\.com/[0-9]{4}/[0-9]{2}/[0-9]{2}/[^/?#]+/?'
 name = "archive.today (.is)"
 home = "https://archive.is"
 kind = "Latest snapshot via Memento TimeGate"
+fallbacks = ["archive-ph", "archive-li", "archive-md"]
 routes."*" = 'https://archive.is/timegate/http$1'
 
 [platforms.articles.providers.archive-ph]
 name = "archive.today (.ph)"
 home = "https://archive.ph"
 kind = "Same archive, mirror domain for networks or DNS resolvers that break .is"
+fallbacks = ["archive", "archive-li", "archive-md"]
 routes."*" = 'https://archive.ph/timegate/http$1'
+
+# Backups only: more archive.today mirror domains.
+[platforms.articles.providers.archive-li]
+name = "archive.today (.li)"
+home = "https://archive.li"
+kind = "Same archive, mirror domain"
+routes."*" = 'https://archive.li/timegate/http$1'
+
+[platforms.articles.providers.archive-md]
+name = "archive.today (.md)"
+home = "https://archive.md"
+kind = "Same archive, mirror domain"
+routes."*" = 'https://archive.md/timegate/http$1'
 
 [platforms.articles.providers.smry]
 name = "SMRY"
 home = "https://smry.ai"
 kind = "Reader"
+fallbacks = ["unwall", "archive", "archive-ph"]
 routes."*" = 'https://smry.ai/$2'
 
 [platforms.articles.providers.unwall]
 name = "UnWall"
 home = "https://unwall.app"
 kind = "Reader"
+fallbacks = ["smry", "archive", "archive-ph"]
 routes."*" = 'https://unwall.app/$2'
 
 # --------------------------------------------------------------------- Filters
