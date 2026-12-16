@@ -1,8 +1,8 @@
-! Title: Access Redirector - social-media (uBlock Origin)
+! Title: Reroute Web - social-media (uBlock Origin)
 ! Description: Redirects X / Twitter to Xitter; Instagram to Imginn; TikTok to ExportTok. Backups: XCancel, nitter.net, Nitter via Fastside, KittyGram via Fastside, ProxiTok via Fastside.
 ! Version: 1.3.0
 ! Expires: 1 day
-! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT
-! Needs https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/access-redirector.resources.js in uBO's userResourcesLocation. See README.
-twitter.com,x.com,instagram.com,tiktok.com##+js(access-redirector, social-media)
+! Needs https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/reroute-web.resources.js in uBO's userResourcesLocation. See README.
+twitter.com,x.com,instagram.com,tiktok.com##+js(reroute-web, social-media)

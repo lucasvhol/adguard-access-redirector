@@ -39,7 +39,7 @@ def ubo_resources(text: str) -> dict[str, dict]:
 
 
 def scriptlet_code() -> str:
-    resource = ubo_resources(UBO_RESOURCES.read_text())["access-redirector.js"]
+    resource = ubo_resources(UBO_RESOURCES.read_text())["reroute-web.js"]
     body = re.sub(r"/\*.+?\*/", "", "\n".join(resource["lines"]), flags=re.S).strip()
     assert re.fullmatch(r"function\s+[^(]+\(.*?\)\s*\{.*\}", body, re.S), "uBO would not pass arguments"
     return body
@@ -47,20 +47,20 @@ def scriptlet_code() -> str:
 
 def test_resource_survives_ubo_parser():
     resources = ubo_resources(UBO_RESOURCES.read_text())
-    assert list(resources) == ["access-redirector.js"]
-    assert resources["access-redirector.js"]["details"] == {"world": "isolated"}
+    assert list(resources) == ["reroute-web.js"]
+    assert resources["reroute-web.js"]["details"] == {"world": "isolated"}
     # Nothing was cut: the parsed body is the whole function.
-    assert scriptlet_code().count("\n") + 1 == len(resources["access-redirector.js"]["lines"])
+    assert scriptlet_code().count("\n") + 1 == len(resources["reroute-web.js"]["lines"])
 
 
 @pytest.mark.parametrize("name", FILTERS)
 def test_ubo_list(name):
     filter_def = next(f for f in load_config()["filters"] if f["name"] == name)
     text = (UBO / f"{name}.txt").read_text()
-    assert text.startswith(f"! Title: Access Redirector - {name} (uBlock Origin)\n")
+    assert text.startswith(f"! Title: Reroute Web - {name} (uBlock Origin)\n")
     assert f"{RAW}/ubo/{UBO_RESOURCES.name}" in text
     rules = [line for line in text.splitlines() if not line.startswith("!")]
-    assert rules == [f"{','.join(source_hosts(filter_def))}##+js(access-redirector, {name})"]
+    assert rules == [f"{','.join(source_hosts(filter_def))}##+js(reroute-web, {name})"]
 
 
 @pytest.mark.parametrize("name", FILTERS)

@@ -19,7 +19,7 @@
   const PROBE_TIMEOUT = 4000;
   const UP_TTL = 30 * 60 * 1000;
   const DOWN_TTL = 10 * 60 * 1000;
-  const STORE = 'access-redirector:health';
+  const STORE = 'reroute-web:health';
   const originOf = url => {
     const match = /^https?:\/\/[^/?#]+/i.exec(String(url));
     return match ? match[0].toLowerCase() : '';

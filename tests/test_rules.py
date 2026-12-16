@@ -89,7 +89,7 @@ def test_generated_files_are_current():
 @pytest.mark.parametrize("path", sorted(p for p in outputs() if p.parent.name == "filters"), ids=lambda p: p.name)
 def test_header(path):
     text = outputs()[path]
-    assert text.startswith(f"! Title: Access Redirector - {path.stem}\n")
+    assert text.startswith(f"! Title: Reroute Web - {path.stem}\n")
     assert f"! Version: {CONFIG['version']}\n" in text
     assert text.endswith("\n") and "\r" not in text
 

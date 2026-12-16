@@ -1,13 +1,13 @@
 // ==UserScript==
-// @name         Access Redirector - social-media-fastside
+// @name         Reroute Web - social-media-fastside
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
 // @version      1.3.0
 // @description  Redirects X / Twitter to Nitter via Fastside; Instagram to KittyGram via Fastside; TikTok to ProxiTok via Fastside. Backups: XCancel, nitter.net, Xitter, Imginn, ExportTok.
-// @homepageURL  https://github.com/lucasvhol/adguard-access-redirector
-// @supportURL   https://github.com/lucasvhol/adguard-access-redirector/issues
-// @updateURL    https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/social-media-fastside.user.js
-// @downloadURL  https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/social-media-fastside.user.js
-// @icon         https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/assets/icon.svg
+// @homepageURL  https://github.com/lucasvhol/reroute-web
+// @supportURL   https://github.com/lucasvhol/reroute-web/issues
+// @updateURL    https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/social-media-fastside.user.js
+// @downloadURL  https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/social-media-fastside.user.js
+// @icon         https://raw.githubusercontent.com/lucasvhol/reroute-web/main/assets/icon.svg
 // @license      MIT
 // @run-at       document-start
 // @noframes
@@ -231,7 +231,7 @@
   const PROBE_TIMEOUT = 4000;
   const UP_TTL = 30 * 60 * 1000;
   const DOWN_TTL = 10 * 60 * 1000;
-  const STORE = 'access-redirector:health';
+  const STORE = 'reroute-web:health';
   const originOf = url => {
     const match = /^https?:\/\/[^/?#]+/i.exec(String(url));
     return match ? match[0].toLowerCase() : '';

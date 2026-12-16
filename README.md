@@ -1,15 +1,17 @@
 <div align="center">
 
-<img src="assets/icon.svg" alt="Access Redirector icon" width="112" height="112">
+<img src="assets/icon.svg" alt="Reroute Web icon" width="112" height="112">
 
-# Access Redirector for AdGuard
+# Reroute Web
 
-**Open X, Instagram, TikTok, Reddit and paywalled articles in lighter, login-free alternatives, natively in AdGuard.**
+**Open X, Instagram, TikTok, Reddit and paywalled articles in lighter, login-free alternatives, with automatic backups when one is offline.**
 
-[![Validate filters](https://github.com/lucasvhol/adguard-access-redirector/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/lucasvhol/adguard-access-redirector/actions/workflows/validate.yml)
-[![Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Fpyproject.toml&query=%24.project.version&label=version&color=7c3aed)](https://github.com/lucasvhol/adguard-access-redirector/commits/main)
-[![License: MIT](https://img.shields.io/github/license/lucasvhol/adguard-access-redirector?color=0ea5e9)](LICENSE)
-[![AdGuard filter](https://img.shields.io/badge/AdGuard-%24urltransform-68bc71)](https://adguard.com/kb/general/ad-filtering/create-own-filters/#urltransform-modifier)
+[![Validate filters](https://github.com/lucasvhol/reroute-web/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/lucasvhol/reroute-web/actions/workflows/validate.yml)
+[![Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Fpyproject.toml&query=%24.project.version&label=version&color=7c3aed)](https://github.com/lucasvhol/reroute-web/commits/main)
+[![License: MIT](https://img.shields.io/github/license/lucasvhol/reroute-web?color=0ea5e9)](LICENSE)
+[![Userscript](https://img.shields.io/badge/userscript-Tampermonkey%20%7C%20Violentmonkey-f7b500)](#userscripts)
+[![AdGuard filter](https://img.shields.io/badge/AdGuard-%24urltransform-68bc71)](#quick-install)
+[![uBlock Origin](https://img.shields.io/badge/uBlock%20Origin-list-800000)](#ublock-origin)
 
 [Install](#quick-install) · [Userscripts](#userscripts) · [uBlock Origin](#ublock-origin) · [Backups](#when-a-provider-goes-down) · [What is redirected](#what-is-redirected) · [Limitations](#known-limitations) · [Development](#development)
 
@@ -17,9 +19,16 @@
 
 ---
 
-Access Redirector is a set of AdGuard filter lists built only from native `$urltransform` rules. When you open a post, profile or article, AdGuard rewrites the address before the request leaves the browser and you land on the alternative directly.
+Reroute Web sends posts, profiles and articles to alternative frontends and readers, such as Nitter, Imginn, Old Reddit and archive.today. Every redirect is generated from one set of rules and ships in three formats, so it works with the blocker you already use:
 
-Not on AdGuard? Every list is also published, from the same rules, as a [userscript](#userscripts) for Tampermonkey and Violentmonkey and as a [uBlock Origin list](#ublock-origin). Both of those also have [automatic backups](#when-a-provider-goes-down): when a provider is offline they send you to the next one.
+- **AdGuard** lists built only from native `$urltransform` rules. AdGuard rewrites the address before the request leaves the browser, so you land on the alternative directly.
+- **Userscripts** for Tampermonkey and Violentmonkey, in any browser.
+- **uBlock Origin** lists, through a small scriptlet.
+
+Userscripts and uBO lists also have [automatic backups](#when-a-provider-goes-down): when a provider is offline they send you to the next one.
+
+> [!NOTE]
+> This project used to be called **Access Redirector for AdGuard** (`adguard-access-redirector`). GitHub redirects the old links, so existing subscriptions keep updating, but new installs should use the links below. File names did not change.
 
 | You use | Install | Backup when a provider is offline |
 |---|---|---|
@@ -30,28 +39,30 @@ Not on AdGuard? Every list is also published, from the same rules, as a [userscr
 
 ## Quick install
 
+### AdGuard
+
 Click a link, turn on **Trusted** in AdGuard's dialog, and save. Pick **one column per platform**, never both.
 
 | Platform | Main list | Fallback list (auto-failover) |
 |---|---|---|
-| <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" width="16" height="16" alt=""> **X / Twitter** | <img src="https://www.google.com/s2/favicons?domain=xitter.cf&sz=32" width="16" height="16" alt=""> [Xitter](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Ftwitter.txt&title=Access%20Redirector%20-%20twitter) | <img src="https://www.google.com/s2/favicons?domain=fastsi.de&sz=32" width="16" height="16" alt=""> [Nitter via Fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Ftwitter-fastside.txt&title=Access%20Redirector%20-%20twitter-fastside) |
-| <img src="https://www.google.com/s2/favicons?domain=instagram.com&sz=32" width="16" height="16" alt=""> **Instagram** | <img src="https://www.google.com/s2/favicons?domain=imginn.com&sz=32" width="16" height="16" alt=""> [Imginn](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Finstagram.txt&title=Access%20Redirector%20-%20instagram) | <img src="https://www.google.com/s2/favicons?domain=fastsi.de&sz=32" width="16" height="16" alt=""> [KittyGram via Fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Finstagram-fastside.txt&title=Access%20Redirector%20-%20instagram-fastside) |
-| <img src="https://www.google.com/s2/favicons?domain=tiktok.com&sz=32" width="16" height="16" alt=""> **TikTok** | <img src="https://www.google.com/s2/favicons?domain=exporttok.com&sz=32" width="16" height="16" alt=""> [ExportTok](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Ftiktok.txt&title=Access%20Redirector%20-%20tiktok) | <img src="https://www.google.com/s2/favicons?domain=fastsi.de&sz=32" width="16" height="16" alt=""> [ProxiTok via Fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Ftiktok-fastside.txt&title=Access%20Redirector%20-%20tiktok-fastside) |
-| <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" width="16" height="16" alt=""> **Reddit** | <img src="https://www.google.com/s2/favicons?domain=old.reddit.com&sz=32" width="16" height="16" alt=""> [Old Reddit](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Freddit.txt&title=Access%20Redirector%20-%20reddit) | <img src="https://www.google.com/s2/favicons?domain=fastsi.de&sz=32" width="16" height="16" alt=""> [Redlib via Fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Freddit-redlib.txt&title=Access%20Redirector%20-%20reddit-redlib) |
-| 📦 **X + Instagram + TikTok** | [social-media](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Fsocial-media.txt&title=Access%20Redirector%20-%20social-media) | [social-media-fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Fsocial-media-fastside.txt&title=Access%20Redirector%20-%20social-media-fastside) |
+| <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" width="16" height="16" alt=""> **X / Twitter** | <img src="https://www.google.com/s2/favicons?domain=xitter.cf&sz=32" width="16" height="16" alt=""> [Xitter](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Ftwitter.txt&title=Access%20Redirector%20-%20twitter) | <img src="https://www.google.com/s2/favicons?domain=fastsi.de&sz=32" width="16" height="16" alt=""> [Nitter via Fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Ftwitter-fastside.txt&title=Access%20Redirector%20-%20twitter-fastside) |
+| <img src="https://www.google.com/s2/favicons?domain=instagram.com&sz=32" width="16" height="16" alt=""> **Instagram** | <img src="https://www.google.com/s2/favicons?domain=imginn.com&sz=32" width="16" height="16" alt=""> [Imginn](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Finstagram.txt&title=Access%20Redirector%20-%20instagram) | <img src="https://www.google.com/s2/favicons?domain=fastsi.de&sz=32" width="16" height="16" alt=""> [KittyGram via Fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Finstagram-fastside.txt&title=Access%20Redirector%20-%20instagram-fastside) |
+| <img src="https://www.google.com/s2/favicons?domain=tiktok.com&sz=32" width="16" height="16" alt=""> **TikTok** | <img src="https://www.google.com/s2/favicons?domain=exporttok.com&sz=32" width="16" height="16" alt=""> [ExportTok](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Ftiktok.txt&title=Access%20Redirector%20-%20tiktok) | <img src="https://www.google.com/s2/favicons?domain=fastsi.de&sz=32" width="16" height="16" alt=""> [ProxiTok via Fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Ftiktok-fastside.txt&title=Access%20Redirector%20-%20tiktok-fastside) |
+| <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" width="16" height="16" alt=""> **Reddit** | <img src="https://www.google.com/s2/favicons?domain=old.reddit.com&sz=32" width="16" height="16" alt=""> [Old Reddit](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Freddit.txt&title=Access%20Redirector%20-%20reddit) | <img src="https://www.google.com/s2/favicons?domain=fastsi.de&sz=32" width="16" height="16" alt=""> [Redlib via Fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Freddit-redlib.txt&title=Access%20Redirector%20-%20reddit-redlib) |
+| 📦 **X + Instagram + TikTok** | [social-media](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fsocial-media.txt&title=Access%20Redirector%20-%20social-media) | [social-media-fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fsocial-media-fastside.txt&title=Access%20Redirector%20-%20social-media-fastside) |
 
 The **main list** sends you to one fixed provider. The **fallback list** sends you through [Fastside](https://github.com/cofob/fastside), which health-checks every public instance of that frontend every few minutes and forwards you to one that is up. Use it when the main provider is down, rate-limited or blocked on your network.
 
-### Articles
+#### Articles
 
 Pick **at most one** reader.
 
 | Reader | Best for | Subscribe |
 |---|---|---|
-| <img src="https://www.google.com/s2/favicons?domain=archive.is&sz=32" width="16" height="16" alt=""> **archive.today (.is)** | Latest snapshot, best coverage of hard paywalls | [archive](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Farchive.txt&title=Access%20Redirector%20-%20archive) |
-| <img src="https://www.google.com/s2/favicons?domain=archive.ph&sz=32" width="16" height="16" alt=""> **archive.today (.ph)** | Same archive on a mirror domain, for when .is does not resolve | [archive-ph](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Farchive-ph.txt&title=Access%20Redirector%20-%20archive-ph) |
-| <img src="https://www.google.com/s2/favicons?domain=smry.ai&sz=32" width="16" height="16" alt=""> **SMRY** | Reader view with summary | [smry](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Fsmry.txt&title=Access%20Redirector%20-%20smry) |
-| <img src="https://www.google.com/s2/favicons?domain=unwall.app&sz=32" width="16" height="16" alt=""> **UnWall** | Reader view | [unwall](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Fadguard-access-redirector%2Fmain%2Ffilters%2Funwall.txt&title=Access%20Redirector%20-%20unwall) |
+| <img src="https://www.google.com/s2/favicons?domain=archive.is&sz=32" width="16" height="16" alt=""> **archive.today (.is)** | Latest snapshot, best coverage of hard paywalls | [archive](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Farchive.txt&title=Access%20Redirector%20-%20archive) |
+| <img src="https://www.google.com/s2/favicons?domain=archive.ph&sz=32" width="16" height="16" alt=""> **archive.today (.ph)** | Same archive on a mirror domain, for when .is does not resolve | [archive-ph](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Farchive-ph.txt&title=Access%20Redirector%20-%20archive-ph) |
+| <img src="https://www.google.com/s2/favicons?domain=smry.ai&sz=32" width="16" height="16" alt=""> **SMRY** | Reader view with summary | [smry](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fsmry.txt&title=Access%20Redirector%20-%20smry) |
+| <img src="https://www.google.com/s2/favicons?domain=unwall.app&sz=32" width="16" height="16" alt=""> **UnWall** | Reader view | [unwall](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Funwall.txt&title=Access%20Redirector%20-%20unwall) |
 
 > [!IMPORTANT]
 > `$urltransform` only runs in **trusted** filters. Without **Trusted** the list loads but does nothing. You need AdGuard for Windows / Mac / Android with CoreLibs 1.17 or newer, or the AdGuard Browser Extension 5.5 or newer.
@@ -64,20 +75,20 @@ Pick **at most one** reader.
 Open **AdGuard → Settings → Filters → Custom filters → Add custom filter**, paste a URL, turn on **Trusted**, and save.
 
 ```text
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/twitter.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/twitter-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/instagram.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/instagram-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/tiktok.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/tiktok-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/reddit.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/reddit-redlib.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/social-media.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/social-media-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/archive.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/archive-ph.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/smry.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/filters/unwall.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/twitter.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/twitter-fastside.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/instagram.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/instagram-fastside.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/tiktok.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/tiktok-fastside.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/reddit.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/reddit-redlib.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/social-media.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/social-media-fastside.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/archive.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/archive-ph.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/smry.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/unwall.txt
 ```
 
 </details>
@@ -94,20 +105,20 @@ For uBlock Origin, Brave or any browser without AdGuard, install a userscript ma
 | Greasemonkey 4 | ⚠️ Page loads are redirected; in-app navigation only on browsers with the Navigation API |
 
 ```text
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/twitter.user.js
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/twitter-fastside.user.js
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/instagram.user.js
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/instagram-fastside.user.js
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/tiktok.user.js
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/tiktok-fastside.user.js
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/reddit.user.js
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/reddit-redlib.user.js
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/social-media.user.js
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/social-media-fastside.user.js
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/archive.user.js
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/archive-ph.user.js
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/smry.user.js
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/unwall.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/twitter.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/twitter-fastside.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/instagram.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/instagram-fastside.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/tiktok.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/tiktok-fastside.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/reddit.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/reddit-redlib.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/social-media.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/social-media-fastside.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/archive.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/archive-ph.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/smry.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/unwall.user.js
 ```
 
 How it differs from the AdGuard lists:
@@ -126,26 +137,26 @@ uBlock Origin cannot send a page to another site with a filter: its `$uritransfo
 2. Set `userResourcesLocation` to the URL below. If it already holds a URL, add this one after a space. Click **Apply changes**.
 
    ```text
-   https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/access-redirector.resources.js
+   https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/reroute-web.resources.js
    ```
 
 3. Open **Filter lists**, tick **Import** at the bottom, paste one list URL per platform, and click **Apply changes**. The same rule applies: **one list per platform**, and not together with the userscript.
 
 ```text
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/twitter.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/twitter-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/instagram.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/instagram-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/tiktok.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/tiktok-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/reddit.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/reddit-redlib.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/social-media.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/social-media-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/archive.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/archive-ph.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/smry.txt
-https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/unwall.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/twitter.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/twitter-fastside.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/instagram.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/instagram-fastside.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/tiktok.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/tiktok-fastside.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/reddit.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/reddit-redlib.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/social-media.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/social-media-fastside.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/archive.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/archive-ph.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/smry.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/unwall.txt
 ```
 
 | Blocker | Support |

@@ -1,8 +1,8 @@
-! Title: Access Redirector - social-media
+! Title: Reroute Web - social-media
 ! Description: Redirects X / Twitter to Xitter; Instagram to Imginn; TikTok to ExportTok.
 ! Version: 1.3.0
 ! Expires: 1 day
-! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT
 ! Trusted filter required. See README.
 /^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+\/status\/[0-9]+)(\/[a-z]+(\/[0-9]+)?)?\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|mobile\.)?twitter\.com\/([A-Za-z0-9_]+\/status\/[0-9]+)(\/[a-z]+(\/[0-9]+)?)?\/?([?#].*)?\$/https:\/\/xitter.cf\/\$2/

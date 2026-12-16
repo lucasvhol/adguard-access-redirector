@@ -1,13 +1,13 @@
 // ==UserScript==
-// @name         Access Redirector - archive-ph
+// @name         Reroute Web - archive-ph
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
 // @version      1.3.0
 // @description  Redirects News articles to archive.today (.ph). Backups: archive.today (.is), archive.today (.li), archive.today (.md).
-// @homepageURL  https://github.com/lucasvhol/adguard-access-redirector
-// @supportURL   https://github.com/lucasvhol/adguard-access-redirector/issues
-// @updateURL    https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/archive-ph.user.js
-// @downloadURL  https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/userscripts/archive-ph.user.js
-// @icon         https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/assets/icon.svg
+// @homepageURL  https://github.com/lucasvhol/reroute-web
+// @supportURL   https://github.com/lucasvhol/reroute-web/issues
+// @updateURL    https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/archive-ph.user.js
+// @downloadURL  https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/archive-ph.user.js
+// @icon         https://raw.githubusercontent.com/lucasvhol/reroute-web/main/assets/icon.svg
 // @license      MIT
 // @run-at       document-start
 // @noframes
@@ -211,7 +211,7 @@
   const PROBE_TIMEOUT = 4000;
   const UP_TTL = 30 * 60 * 1000;
   const DOWN_TTL = 10 * 60 * 1000;
-  const STORE = 'access-redirector:health';
+  const STORE = 'reroute-web:health';
   const originOf = url => {
     const match = /^https?:\/\/[^/?#]+/i.exec(String(url));
     return match ? match[0].toLowerCase() : '';

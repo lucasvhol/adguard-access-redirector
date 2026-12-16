@@ -1,8 +1,8 @@
-! Title: Access Redirector - instagram-fastside
+! Title: Reroute Web - instagram-fastside
 ! Description: Redirects Instagram to KittyGram via Fastside.
 ! Version: 1.3.0
 ! Expires: 1 day
-! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT
 ! Trusted filter required. See README.
 /^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+\/)?(p|reels?|tv)\/([A-Za-z0-9_-]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?instagram\.com\/([A-Za-z0-9_.]+\/)?(p|reels?|tv)\/([A-Za-z0-9_-]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/kittygram\/p\/\$4/

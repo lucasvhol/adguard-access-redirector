@@ -58,7 +58,7 @@ def test_userscripts_match_filter_lists():
 def test_userscript_header(name):
     text = (USERSCRIPTS / f"{name}.user.js").read_text()
     header = text[: text.index("// ==/UserScript==")]
-    assert f"// @name         Access Redirector - {name}\n" in header
+    assert f"// @name         Reroute Web - {name}\n" in header
     assert re.search(r"// @downloadURL .*/userscripts/" + re.escape(name) + r"\.user\.js\n", header)
     assert "// @run-at       document-start\n" in header
     assert "// @noframes\n" in header
@@ -99,7 +99,7 @@ FAILOVER_RUNNER = r"""
 const vm = require('node:vm');
 const [script, url, downJson, storedJson] = process.argv.slice(1);
 const down = JSON.parse(downJson);
-const store = new Map(storedJson ? [['access-redirector:health', storedJson]] : []);
+const store = new Map(storedJson ? [['reroute-web:health', storedJson]] : []);
 const probed = [];
 let target = url;
 const GM = {
@@ -113,7 +113,7 @@ const location = { href: url, replace: next => { target = next; }, assign: next 
 const localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
 vm.runInNewContext(script, { location, history: {}, window: { addEventListener() {} }, GM, localStorage,
   setTimeout, clearTimeout, JSON, Date });
-setTimeout(() => process.stdout.write(JSON.stringify({ target, probed, store: store.get('access-redirector:health') ?? null })), 50);
+setTimeout(() => process.stdout.write(JSON.stringify({ target, probed, store: store.get('reroute-web:health') ?? null })), 50);
 """
 
 
