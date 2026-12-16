@@ -1,175 +1,244 @@
 <div align="center">
 
-<img src="assets/icon.svg" alt="Reroute Web icon" width="112" height="112">
+<img src="assets/icon.svg" alt="Reroute Web" width="112" height="112">
 
 # Reroute Web
 
-**Open X, Instagram, TikTok, Reddit and paywalled articles in lighter, login-free alternatives, with automatic backups when one is offline.**
+**Browse public content through alternative frontends and readers.**
 
-[![Validate filters](https://github.com/lucasvhol/reroute-web/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/lucasvhol/reroute-web/actions/workflows/validate.yml)
-[![Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Fpyproject.toml&query=%24.project.version&label=version&color=7c3aed)](https://github.com/lucasvhol/reroute-web/commits/main)
+Redirect social media links and supported articles with AdGuard, a userscript manager, or uBlock Origin — without installing a dedicated redirect extension.
+
+[![Validation](https://github.com/lucasvhol/reroute-web/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/lucasvhol/reroute-web/actions/workflows/validate.yml)
+[![Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Fpyproject.toml&query=%24.project.version&label=version&color=7c3aed)](pyproject.toml)
 [![License: MIT](https://img.shields.io/github/license/lucasvhol/reroute-web?color=0ea5e9)](LICENSE)
-[![Userscript](https://img.shields.io/badge/userscript-Tampermonkey%20%7C%20Violentmonkey-f7b500)](#userscripts)
-[![AdGuard filter](https://img.shields.io/badge/AdGuard-%24urltransform-68bc71)](#quick-install)
-[![uBlock Origin](https://img.shields.io/badge/uBlock%20Origin-list-800000)](#ublock-origin)
 
-[Install](#quick-install) · [Userscripts](#userscripts) · [uBlock Origin](#ublock-origin) · [Backups](#when-a-provider-goes-down) · [Experimental](#experimental-lists) · [What is redirected](#what-is-redirected) · [Limitations](#known-limitations) · [Development](#development)
+[![AdGuard](https://img.shields.io/badge/AdGuard-filters-68bc71)](#adguard)
+[![Userscripts](https://img.shields.io/badge/Userscripts-MV2%20%26%20MV3-f7b500)](#userscripts)
+[![uBlock Origin](https://img.shields.io/badge/uBlock%20Origin-scriptlets-800000)](#ublock-origin)
+
+[Get started](#get-started) · [Stable catalog](#stable-catalog) · [Experimental catalog](#experimental-catalog) · [Compatibility](#compatibility) · [FAQ](#faq) · [Contributing](#contributing)
 
 </div>
 
----
+## Overview
 
-Reroute Web sends posts, profiles and articles to alternative frontends and readers, such as Nitter, Imginn, Old Reddit and archive.today. Every redirect is generated from one set of rules and ships in three formats, so it works with the blocker you already use:
+Reroute Web automatically opens supported public posts, profiles, videos and articles in alternative frontends such as Nitter, Imginn, Old Reddit and archive.today. It is designed for reading and browsing when the original website is inconvenient, login-gated or unnecessarily heavy.
 
-- **AdGuard** lists built only from native `$urltransform` rules. AdGuard rewrites the address before the request leaves the browser, so you land on the alternative directly.
-- **Userscripts** for Tampermonkey and Violentmonkey, in any browser.
-- **uBlock Origin** lists, through a small scriptlet.
-
-Userscripts and uBO lists also have [automatic backups](#when-a-provider-goes-down): when a provider is offline they send you to the next one.
+- **Three installation formats:** native AdGuard filters, standard userscripts and custom uBlock Origin scriptlets.
+- **Modular subscriptions:** choose individual platforms, alternative providers or a bundle.
+- **Automatic provider fallback:** userscripts and uBlock Origin can try another configured provider when the preferred one is unreachable.
+- **Conservative routing:** supported paths are explicitly matched; account pages, settings and other unsupported routes are generally left alone.
+- **Separate experimental channel:** try additional viewers and platforms without replacing the stable catalog.
+- **Open-source and reproducible:** shared routing configuration, generated distributions and automated validation.
 
 > [!NOTE]
-> This project used to be called **Access Redirector for AdGuard** (`adguard-access-redirector`). GitHub redirects the old links, so existing subscriptions keep updating, but new installs should use the links below. File names did not change.
+> Formerly **Access Redirector for AdGuard** (`adguard-access-redirector`). Existing subscription paths are retained for compatibility. New installations should use the Reroute Web links in this README.
 
-| You use | Install | Backup when a provider is offline |
-|---|---|---|
-| AdGuard (apps or browser extension) | [AdGuard lists](#quick-install) | Switch to the fallback list by hand, or run the userscript in AdGuard instead |
-| Tampermonkey, Violentmonkey | [Userscripts](#userscripts) | ✅ Automatic |
-| uBlock Origin (Firefox) | [uBO lists](#ublock-origin) + one advanced setting | ✅ Automatic |
-| uBlock Origin Lite, Brave | [Userscripts](#userscripts) through Tampermonkey | ✅ Automatic |
+## Get started
 
-## Quick install
+Choose **one installation method** for each platform.
+
+| Method | Recommended for | Automatic backups | Redirect timing |
+| :--- | :--- | :---: | :--- |
+| [AdGuard](#adguard) | Users already running a compatible AdGuard app or extension | No¹ | Before the outgoing request |
+| [Userscripts](#userscripts) | Chrome, Edge, Brave, Firefox and other browsers with a compatible script manager | Yes | At document start / in-app navigation |
+| [uBlock Origin](#ublock-origin) | Full uBlock Origin with custom resources, especially on Firefox | Yes² | At page load / in-app navigation |
+
+¹ Fastside subscriptions delegate instance selection to Fastside; AdGuard itself does not test or switch providers.  
+² uBlock Origin checks reachability, not reliable HTTP status codes.
+
+> [!IMPORTANT]
+> Do not install overlapping subscriptions. For example, choose either the individual X / Twitter list or the social bundle containing X, not both. Never enable stable and experimental redirects for the same platform simultaneously. Use one article reader at a time.
 
 ### AdGuard
 
-Click a link, turn on **Trusted** in AdGuard's dialog, and save. Pick **one column per platform**, never both.
+1. Find a provider in the [stable catalog](#stable-catalog) or [experimental catalog](#experimental-catalog).
+2. Click **Subscribe** in the AdGuard column. If your browser does not open the subscription dialog, copy the **Raw** link instead.
+3. In AdGuard, open **Settings → Filters → Custom filters → Add custom filter**, paste the URL if needed, enable **Trusted**, and save.
+4. Open a supported URL in a new tab to test the redirect.
 
-| Platform | Main list | Fallback list (auto-failover) |
-|---|---|---|
-| <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" width="16" height="16" alt=""> **X / Twitter** | <img src="https://www.google.com/s2/favicons?domain=xitter.cf&sz=32" width="16" height="16" alt=""> [Xitter](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Ftwitter.txt&title=Access%20Redirector%20-%20twitter) | <img src="https://www.google.com/s2/favicons?domain=fastsi.de&sz=32" width="16" height="16" alt=""> [Nitter via Fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Ftwitter-fastside.txt&title=Access%20Redirector%20-%20twitter-fastside) |
-| <img src="https://www.google.com/s2/favicons?domain=instagram.com&sz=32" width="16" height="16" alt=""> **Instagram** | <img src="https://www.google.com/s2/favicons?domain=imginn.com&sz=32" width="16" height="16" alt=""> [Imginn](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Finstagram.txt&title=Access%20Redirector%20-%20instagram) | <img src="https://www.google.com/s2/favicons?domain=fastsi.de&sz=32" width="16" height="16" alt=""> [KittyGram via Fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Finstagram-fastside.txt&title=Access%20Redirector%20-%20instagram-fastside) |
-| <img src="https://www.google.com/s2/favicons?domain=tiktok.com&sz=32" width="16" height="16" alt=""> **TikTok** | <img src="https://www.google.com/s2/favicons?domain=exporttok.com&sz=32" width="16" height="16" alt=""> [ExportTok](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Ftiktok.txt&title=Access%20Redirector%20-%20tiktok) | <img src="https://www.google.com/s2/favicons?domain=fastsi.de&sz=32" width="16" height="16" alt=""> [ProxiTok via Fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Ftiktok-fastside.txt&title=Access%20Redirector%20-%20tiktok-fastside) |
-| <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" width="16" height="16" alt=""> **Reddit** | <img src="https://www.google.com/s2/favicons?domain=old.reddit.com&sz=32" width="16" height="16" alt=""> [Old Reddit](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Freddit.txt&title=Access%20Redirector%20-%20reddit) | <img src="https://www.google.com/s2/favicons?domain=fastsi.de&sz=32" width="16" height="16" alt=""> [Redlib via Fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Freddit-redlib.txt&title=Access%20Redirector%20-%20reddit-redlib) |
-| 📦 **X + Instagram + TikTok** | [social-media](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fsocial-media.txt&title=Access%20Redirector%20-%20social-media) | [social-media-fastside](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fsocial-media-fastside.txt&title=Access%20Redirector%20-%20social-media-fastside) |
+Requires AdGuard CoreLibs 1.17+ (Windows, macOS, Android) or AdGuard Browser Extension 5.5+ with compatible `$urltransform` support. On Manifest V3, rule conversion and JavaScript injection have additional restrictions; see the [official filtering documentation](https://adguard.com/kb/general/ad-filtering/create-own-filters/#urltransform-modifier).
 
-The **main list** sends you to one fixed provider. The **fallback list** sends you through [Fastside](https://github.com/cofob/fastside), which health-checks every public instance of that frontend every few minutes and forwards you to one that is up. Use it when the main provider is down, rate-limited or blocked on your network.
+### Userscripts
 
-#### Articles
+1. Install a compatible userscript manager from the [compatibility matrix](#compatibility).
+2. Choose a provider and click **Install** in the Userscript column.
+3. Review the script metadata and permissions, then confirm installation in the manager.
+4. Open a supported URL. The manager uses the script's update metadata to check for future versions.
 
-Pick **at most one** reader.
+On Chromium, enable **Allow user scripts** in the extension's details where required (on older versions, the manager may instead require Developer mode). See your manager's official setup guide. Grant the required site access and provider connections so automatic fallback can work.
 
-| Reader | Best for | Subscribe |
-|---|---|---|
-| <img src="https://www.google.com/s2/favicons?domain=archive.is&sz=32" width="16" height="16" alt=""> **archive.today (.is)** | Latest snapshot, best coverage of hard paywalls | [archive](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Farchive.txt&title=Access%20Redirector%20-%20archive) |
-| <img src="https://www.google.com/s2/favicons?domain=archive.ph&sz=32" width="16" height="16" alt=""> **archive.today (.ph)** | Same archive on a mirror domain, for when .is does not resolve | [archive-ph](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Farchive-ph.txt&title=Access%20Redirector%20-%20archive-ph) |
-| <img src="https://www.google.com/s2/favicons?domain=smry.ai&sz=32" width="16" height="16" alt=""> **SMRY** | Reader view with summary | [smry](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fsmry.txt&title=Access%20Redirector%20-%20smry) |
-| <img src="https://www.google.com/s2/favicons?domain=unwall.app&sz=32" width="16" height="16" alt=""> **UnWall** | Reader view | [unwall](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Funwall.txt&title=Access%20Redirector%20-%20unwall) |
+Userscripts are also an option in the AdGuard desktop/mobile apps that support userscript extensions. Disable overlapping AdGuard filters first.
 
-> [!IMPORTANT]
-> `$urltransform` only runs in **trusted** filters. Without **Trusted** the list loads but does nothing. You need AdGuard for Windows / Mac / Android with CoreLibs 1.17 or newer, or the AdGuard Browser Extension 5.5 or newer.
+### uBlock Origin
 
-<details>
-<summary><b>Add by URL</b> (manual install)</summary>
+Requires **full uBlock Origin**, not uBlock Origin Lite or Brave Shields. The lists use a custom scriptlet rather than a cross-origin network redirect.
 
-<br>
-
-Open **AdGuard → Settings → Filters → Custom filters → Add custom filter**, paste a URL, turn on **Trusted**, and save.
-
-```text
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/twitter.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/twitter-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/instagram.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/instagram-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/tiktok.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/tiktok-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/reddit.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/reddit-redlib.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/social-media.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/social-media-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/archive.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/archive-ph.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/smry.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/unwall.txt
-```
-
-</details>
-
-## Userscripts
-
-For uBlock Origin, Brave or any browser without AdGuard, install a userscript manager and open the userscript with the same name as the list you would have picked. The manager shows an install page and keeps it updated. The same rule applies: **one script per platform**, never a main and a fallback together, and never alongside the AdGuard list.
-
-| Manager | Support |
-|---|---|
-| [Tampermonkey](https://www.tampermonkey.net/) (Chrome, Edge, Firefox, Safari) | ✅ On Chrome 138+ turn on **Allow user scripts** in the extension's details |
-| [Violentmonkey](https://violentmonkey.github.io/) (Firefox) | ✅ |
-| Violentmonkey (Chrome, Brave, Edge) | ❌ Still Manifest V2, which current Chromium browsers no longer run. Use Tampermonkey |
-| Greasemonkey 4 | ⚠️ Page loads are redirected; in-app navigation only on browsers with the Navigation API |
-
-```text
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/twitter.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/twitter-fastside.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/instagram.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/instagram-fastside.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/tiktok.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/tiktok-fastside.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/reddit.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/reddit-redlib.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/social-media.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/social-media-fastside.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/archive.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/archive-ph.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/smry.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/unwall.user.js
-```
-
-How it differs from the AdGuard lists:
-
-- **Automatic backups.** Before leaving, the script checks that the provider answers and moves on to its [backups](#when-a-provider-goes-down) if it does not. The manager shows the backup hosts (`@connect`) on the install page, which the check needs.
-- **It runs after the request.** A userscript cannot rewrite a request, so the original site starts loading and is replaced at `document-start`, before it renders. You may see the original address for a moment.
-- **It also catches in-app navigation.** X, Instagram, TikTok and Reddit change pages without reloading. AdGuard only sees real page loads, but the userscript also redirects these, using the Navigation API, or `history.pushState` where that API is missing.
-- **Same rules, same exceptions.** Each script carries the exact patterns, replacements, reserved paths and `?new_reddit=true` escape hatch of its list, and the test suite runs every filter test case against the generated scripts.
-- **Opting out for one page.** Disable the script for that site in your manager.
-
-## uBlock Origin
-
-uBlock Origin cannot send a page to another site with a filter: its `$uritransform` only changes the path and query, and `$urlskip` only extracts an address already inside the URL. So the uBO lists use a small scriptlet, the same engine as the userscripts, which uBO loads from this repository once you point an advanced setting at it. Backups work the same way as in the userscripts.
-
-1. In the uBO dashboard, open **Settings**, tick **I am an advanced user**, and click the cogs next to it.
-2. Set `userResourcesLocation` to the URL below. If it already holds a URL, add this one after a space. Click **Apply changes**.
+1. Open the uBlock Origin dashboard → **Settings** → enable **I am an advanced user**.
+2. Open the advanced settings using the cog icon and set `userResourcesLocation` to:
 
    ```text
    https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/reroute-web.resources.js
    ```
 
-3. Open **Filter lists**, tick **Import** at the bottom, paste one list URL per platform, and click **Apply changes**. The same rule applies: **one list per platform**, and not together with the userscript.
+   If other resource URLs are configured, append this one separated by a space.
+3. Apply changes, then open **Filter lists → Import**.
+4. Copy the **Raw** URL from the uBlock Origin column of the catalog and apply changes.
+5. If using experimental lists, append the [experimental resource URL](#experimental-catalog) as well.
+
+See the upstream [advanced settings reference](https://github.com/gorhill/uBlock/wiki/Advanced-settings#userresourceslocation). If a resource update is not picked up, refresh the relevant filter caches and lists.
+
+## Stable catalog
+
+The stable channel is the default choice. It contains established routing configurations, not a guarantee that external providers are online. For each platform, the first row is the primary option and the second is an alternative.
+
+| Platform | Destination | AdGuard | Userscript | uBlock Origin |
+| :--- | :--- | :--- | :---: | :---: |
+| X / Twitter | Xitter | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Ftwitter.txt&title=Reroute%20Web%20-%20twitter) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/twitter.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/twitter.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/twitter.txt) |
+| X / Twitter | Nitter via Fastside | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Ftwitter-fastside.txt&title=Reroute%20Web%20-%20twitter-fastside) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/twitter-fastside.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/twitter-fastside.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/twitter-fastside.txt) |
+| Instagram | Imginn | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Finstagram.txt&title=Reroute%20Web%20-%20instagram) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/instagram.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/instagram.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/instagram.txt) |
+| Instagram | KittyGram via Fastside | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Finstagram-fastside.txt&title=Reroute%20Web%20-%20instagram-fastside) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/instagram-fastside.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/instagram-fastside.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/instagram-fastside.txt) |
+| TikTok | ExportTok | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Ftiktok.txt&title=Reroute%20Web%20-%20tiktok) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/tiktok.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/tiktok.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/tiktok.txt) |
+| TikTok | ProxiTok via Fastside | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Ftiktok-fastside.txt&title=Reroute%20Web%20-%20tiktok-fastside) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/tiktok-fastside.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/tiktok-fastside.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/tiktok-fastside.txt) |
+| Reddit | Old Reddit | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Freddit.txt&title=Reroute%20Web%20-%20reddit) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/reddit.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/reddit.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/reddit.txt) |
+| Reddit | Redlib via Fastside | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Freddit-redlib.txt&title=Reroute%20Web%20-%20reddit-redlib) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/reddit-redlib.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/reddit-redlib.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/reddit-redlib.txt) |
+| Social bundle | Xitter + Imginn + ExportTok | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fsocial-media.txt&title=Reroute%20Web%20-%20social-media) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/social-media.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/social-media.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/social-media.txt) |
+| Social bundle | Nitter + KittyGram + ProxiTok via Fastside | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fsocial-media-fastside.txt&title=Reroute%20Web%20-%20social-media-fastside) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/social-media-fastside.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/social-media-fastside.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/social-media-fastside.txt) |
+| Articles | archive.today (.is) | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Farchive.txt&title=Reroute%20Web%20-%20archive) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/archive.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/archive.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/archive.txt) |
+| Articles | archive.today (.ph) | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Farchive-ph.txt&title=Reroute%20Web%20-%20archive-ph) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/archive-ph.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/archive-ph.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/archive-ph.txt) |
+| Articles | SMRY | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fsmry.txt&title=Reroute%20Web%20-%20smry) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/smry.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/smry.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/smry.txt) |
+| Articles | UnWall | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Funwall.txt&title=Reroute%20Web%20-%20unwall) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/unwall.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/unwall.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/unwall.txt) |
+
+**Social bundles** cover X / Twitter, Instagram and TikTok only. Reddit and article readers are separate. The Fastside bundles use Fastside for all three social networks.
+
+**Article readers:** archive.is and archive.ph are mirrors of the same archive.today service; SMRY and UnWall offer reader-style views. Availability depends on the publisher and the reader. Only access content you are entitled to read.
+
+## Experimental catalog
+
+> [!WARNING]
+> Experimental subscriptions are opt-in. Some rely on closed-source viewers, single instances or search-form automation. URL patterns and selectors have not all been verified in a live browser. Providers may change or stop working without notice.
+
+| Platform | Destination | Coverage | AdGuard | Userscript | uBlock Origin |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| X / Twitter | TwStalker | Profiles and posts | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Ftwitter-twstalker.txt&title=Reroute%20Web%20-%20twitter-twstalker) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/twitter-twstalker.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/twitter-twstalker.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/twitter-twstalker.txt) |
+| X / Twitter | Sotwe | Profiles only | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Ftwitter-sotwe.txt&title=Reroute%20Web%20-%20twitter-sotwe) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/twitter-sotwe.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/twitter-sotwe.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/twitter-sotwe.txt) |
+| Instagram | Dumpor | Profiles only | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Finstagram-dumpor.txt&title=Reroute%20Web%20-%20instagram-dumpor) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/instagram-dumpor.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/instagram-dumpor.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/instagram-dumpor.txt) |
+| Instagram | AnonyIG | Profiles · search handoff | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Finstagram-anonyig.txt&title=Reroute%20Web%20-%20instagram-anonyig) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/instagram-anonyig.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/instagram-anonyig.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/instagram-anonyig.txt) |
+| TikTok | EinzzTools | Profiles and videos · search handoff | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Ftiktok-einzz.txt&title=Reroute%20Web%20-%20tiktok-einzz) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/tiktok-einzz.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/tiktok-einzz.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/tiktok-einzz.txt) |
+| TikTok | TikVib | Profiles and videos · search handoff | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Ftiktok-tikvib.txt&title=Reroute%20Web%20-%20tiktok-tikvib) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/tiktok-tikvib.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/tiktok-tikvib.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/tiktok-tikvib.txt) |
+| TikTok | PeekProfile | Profiles · search handoff | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Ftiktok-peekprofile.txt&title=Reroute%20Web%20-%20tiktok-peekprofile) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/tiktok-peekprofile.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/tiktok-peekprofile.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/tiktok-peekprofile.txt) |
+| Facebook | PeekVoya | Public profiles and pages · search handoff | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Ffacebook.txt&title=Reroute%20Web%20-%20facebook) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/facebook.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/facebook.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/facebook.txt) |
+| Pinterest | Pinless | Pins, profiles and boards | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Fpinterest.txt&title=Reroute%20Web%20-%20pinterest) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/pinterest.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/pinterest.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/pinterest.txt) |
+| Tumblr | PriviBlur via Fastside | Blogs and posts | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Ftumblr.txt&title=Reroute%20Web%20-%20tumblr) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/tumblr.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/tumblr.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/tumblr.txt) |
+| YouTube | Invidious via Fastside | Videos, Shorts, channels and playlists | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Fyoutube.txt&title=Reroute%20Web%20-%20youtube) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/youtube.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/youtube.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/youtube.txt) |
+| Twitch | SafeTwitch via Fastside | Channels, VODs and clips | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Ftwitch.txt&title=Reroute%20Web%20-%20twitch) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/twitch.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/twitch.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/twitch.txt) |
+| Bluesky | WitchSky | Profiles and posts | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Fbluesky.txt&title=Reroute%20Web%20-%20bluesky) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/bluesky.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/bluesky.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/bluesky.txt) |
+| Telegram | Telegram web preview | Public channels and posts · loop guard | — | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/telegram.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/telegram.txt) |
+| New platforms bundle | Multiple | Facebook, Pinterest, Tumblr, Twitch, Bluesky and Telegram¹ | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fexperimental%2Fnew-platforms.txt&title=Reroute%20Web%20-%20new-platforms) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/new-platforms.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/new-platforms.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/new-platforms.txt) |
+
+¹ The new-platforms bundle excludes YouTube; its AdGuard edition also excludes Telegram, which requires a loop guard.
+
+For experimental uBlock Origin lists, add this resource URL to `userResourcesLocation` (keep the stable resource if you use stable lists):
 
 ```text
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/twitter.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/twitter-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/instagram.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/instagram-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/tiktok.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/tiktok-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/reddit.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/reddit-redlib.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/social-media.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/social-media-fastside.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/archive.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/archive-ph.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/smry.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/unwall.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/reroute-web-experimental.resources.js
 ```
 
-| Blocker | Support |
+<details>
+<summary><b>How experimental search handoff and loop protection work</b></summary>
+
+### Search box handoff
+
+EinzzTools, TikVib, PeekProfile, AnonyIG and PeekVoya do not provide a direct URL for every supported item. Reroute Web passes a cleaned address or username in a `#reroute=VALUE` fragment, then a small script removes the fragment, fills the viewer's search field and submits the form. The fragment is not sent in the initial HTTP request, but the viewer receives the value when its form is submitted.
+
+The handoff is included in each distribution; AdGuard uses a trusted JavaScript rule, which also requires an environment that supports custom JavaScript injection. Prefer userscripts if injection is restricted. The script does not read cookies or fill the optional TikTok session ID field. Selectors live in [config/experimental.toml](config/experimental.toml) and can break when the viewer changes its interface.
+
+### Loop guard
+
+Telegram may send non-channel previews back to the original address. Userscripts and uBlock Origin remember the last redirect in tab-local `sessionStorage` for 15 seconds. AdGuard cannot implement that protection using URL transforms, so the Telegram filter is not published for it.
+
+</details>
+
+<details>
+<summary><b>Evaluated alternatives that are not integrated</b></summary>
+
+| Provider (FMHY) | Why |
 |---|---|
-| uBlock Origin (Firefox, and MV2 builds elsewhere) | ✅ |
-| uBlock Origin Lite (Chrome, Edge, Brave and other Manifest V3 browsers) | ❌ No custom scriptlets. Use the [userscripts](#userscripts) with Tampermonkey |
-| Brave Shields | ❌ Use the [userscripts](#userscripts) |
+| Twitee, xTwitterViewer | No public URL format found for profiles or posts |
+| Urlebird | Video URLs need a title slug the TikTok URL does not contain |
+| Tumgik, Tumlook | Blog pages only and could not be verified (Tumgik disallows automated access) |
+| Binternet, PinLite | Pinless covers the same pages with an open-source, multi-instance backend |
+| Materialious, TypeType, Pigeonduck, FocusTube | Single instances; Invidious via Fastside covers YouTube with failover |
+| TwitchUnblock | A player for Twitch itself, not a URL frontend |
+| BskyViewer | Search box only, and Bluesky already shows most profiles without an account |
+| MikuInvidious (Bilibili) | No live public instances in Fastside |
+| FB Login Wall Remover, Bilibili scripts | Userscripts of their own; install them directly |
 
-If nothing happens, open **Filter lists**, click **Purge all caches**, then **Update now**, so uBO downloads the scriptlet file. Like the userscripts, the scriptlet runs once the page starts loading, so the original address may show for a moment.
+Additional alternatives considered for the stable channel include Photon and Eddrit (single-instance Reddit frontends), Proxigram (no verified live instances), and the Wayback Machine (inconsistent article coverage). See [FMHY's social media tools](https://fmhy.net/social-media-tools) for the broader survey.
 
-## When a provider goes down
+</details>
 
-Every provider has an ordered list of backups in [`config/redirector.toml`](config/redirector.toml).
+## Supported URLs
+
+| Platform | Redirected | Left alone |
+|---|---|---|
+| **X / Twitter** | Profiles, posts (including `/photo/N`, `/video/N`, `/analytics`), `/i/web/status/ID` | Home, search, settings, messages, notifications, login, Grok, communities, lists, hashtags |
+| **Instagram** | Profiles, posts, reels, `/reels/CODE`, `/tv/CODE`, username-scoped `/user/p/CODE` and `/user/reel/CODE` | Home, explore, direct, stories, share links, login and account pages |
+| **TikTok** | Profiles, videos, photo posts | Short links (`vm.`, `vt.`, `/t/`), which resolve first and are then rewritten, live pages, search |
+| **Reddit** | Every page on `www`, `new`, `np`, `m`, `amp`, `i` and `sh` hosts. Galleries open as their thread. | Login, settings, chat, mod tools, media, polls, notifications, compose, answers, share links (`/r/x/s/...`) |
+| **Articles** | Article URLs on 14 publishers, with tracking parameters (`utm_*`, `fbclid`, `gclid`, `igsh`, `ttclid`, `source`) removed | Section and home pages, and any article URL with a parameter not on that list |
+
+Supported publishers are Folha, O Globo, Valor, The New York Times, Bloomberg, Financial Times, The Economist, Wired, The Atlantic, Scientific American, Harvard Business Review, The Washington Post, The Telegraph and Fortune.
+
+To stay on new Reddit for one page, add `?new_reddit=true` to the address.
+
+## Compatibility
+
+### Userscript managers
+
+| Manager | Chromium (Chrome / Edge / Brave) | Firefox | Notes |
+| :--- | :---: | :---: | :--- |
+| [Tampermonkey](https://www.tampermonkey.net/) | MV3 | Available | Standard GM APIs; also available for Safari |
+| [Violentmonkey](https://violentmonkey.github.io/get-it/) | **MV3** | MV2 | Official stable Chromium builds now support MV3; legacy MV2 builds are also available where supported |
+| [ScriptCat](https://docs.scriptcat.org/en/docs/use/use/) | **MV3** | MV2 stable / MV3 beta | Tampermonkey-compatible API; supports the required cross-origin request API |
+| [Greasemonkey](https://www.greasespot.net/) 4+ | — | Available | Page-load routing; in-app navigation depends on browser API / injection context |
+
+The generated scripts use `@run-at document-start`, `@connect`, `GM.xmlHttpRequest` and `GM_xmlhttpRequest`. Compatibility above describes upstream availability and API expectations, **not** a completed real-browser test matrix. ScriptCat's [API documentation](https://docs.scriptcat.org/en/docs/dev/api/) describes its GM APIs. Manager-specific permissions and injection behavior can affect results.
+
+### Content blockers
+
+| Product | Reroute Web filters | Notes |
+| :--- | :---: | :--- |
+| AdGuard for Windows / macOS / Android | Supported | CoreLibs 1.17+; mark lists Trusted |
+| AdGuard Browser Extension (MV2 / MV3) | Supported with restrictions | v5.5+; MV3 URL-transform and injection limitations apply |
+| AdGuard for iOS / Safari, AdGuard DNS / Home | Not supported | No compatible `$urltransform` engine |
+| Full uBlock Origin (Firefox / supported MV2 environments) | Supported | Requires custom scriptlet resources |
+| uBlock Origin Lite | Not supported by this distribution | Use a compatible userscript manager instead |
+| Brave Shields and other blockers | Not supported by this distribution | Use a compatible userscript manager instead |
+
+Manifest V3 is not itself a reason a userscript manager is incompatible. Full uBlock Origin and uBlock Origin Lite are distinct products.
+
+## How it works
+
+The [stable configuration](config/redirector.toml) defines URL patterns, reserved routes, provider transformations, backups and published subscriptions. [Experimental configuration](config/experimental.toml) adds opt-in routes and providers.
+
+```mermaid
+flowchart TD
+    A["Stable and experimental TOML configuration"] --> B["Python generator"]
+    B --> C["AdGuard filters"]
+    B --> D["Userscripts"]
+    B --> E["uBlock Origin lists and resources"]
+    F["Shared redirect engine and handoff script"] --> B
+    C --> G["URL transformation"]
+    D --> H["Runtime routing and fallback"]
+    E --> H
+```
+
+AdGuard uses native `$urltransform` rules for URL rewriting (with trusted JavaScript only where an experimental handoff needs it). Userscripts and uBlock Origin share a JavaScript runtime for URL matching, backups, and in-app navigation. Userscripts run after the original request begins, so they are not equivalent to pre-request blocking.
+
+### Provider fallback
+
+The primary provider is tried first in userscripts and uBlock Origin. If its homepage is unreachable, the next applicable provider is tried. If none is available, the original page is retained.
 
 | Provider | Backups, in order |
 |---|---|
@@ -186,253 +255,118 @@ Every provider has an ordered list of backups in [`config/redirector.toml`](conf
 | SMRY | UnWall, archive.is, archive.ph |
 | UnWall | SMRY, archive.is, archive.ph |
 
-**Userscripts and uBO lists switch on their own.** Before leaving the page, they send a `HEAD` request to the provider's home page (never the address you are opening). A provider that does not answer within 4 seconds, or answers with a server error or 429, is skipped and the next backup is tried. Results are remembered for each site in its `localStorage`: a working provider for 30 minutes, a failed one for 10, so most redirects need no check at all. If every provider is down you stay on the original page. Userscripts read the status code through the manager; the uBO scriptlet can only tell whether the server answered at all.
+<details>
+<summary><b>Health checks, caching and timing</b></summary>
 
-**AdGuard lists cannot switch on their own.** `$urltransform` rewrites the request before it is sent and cannot test whether a site is up. You have three ways out:
+- A `HEAD` request targets the provider's homepage, not the content URL.
+- Each probe can take up to four seconds. Successful results are cached for 30 minutes; failures for 10 minutes, per original site in local storage.
+- Userscript managers can report HTTP status: network failures, HTTP 429 and 5xx responses are treated as unavailable. uBlock Origin uses a no-CORS reachability probe, so it cannot reliably distinguish error statuses.
+- A reachable provider may still be rate-limited upstream or display an error page; the probe does not verify content availability.
+- AdGuard filters do not perform these runtime probes. Switch subscriptions manually or use the corresponding userscript.
 
-| Situation | What to do |
-|---|---|
-| You want automatic backups in AdGuard | Use the userscript instead of the list. AdGuard for Windows, Mac and Android can install it under **Extensions**, or use Tampermonkey next to the AdGuard browser extension. |
-| A main provider is slow or offline | Disable its list and enable the matching **fallback** list. Fastside routes you to a live instance. |
-| Fastside itself is unreachable | Switch back to the main list. Main lists never go through Fastside. |
-| archive.is does not open (DNS, ISP or Cloudflare resolver issue) | Use **archive-ph**. It is the same archive.today service on another domain. |
-| You want a specific instance | Edit its replacement in [`config/redirector.toml`](config/redirector.toml), run the generator, and subscribe to your fork. |
+</details>
 
-### Alternatives that were evaluated
+## Privacy and limitations
 
-Sourced from [FMHY](https://fmhy.net/social-media-tools), [Fastside's service list](https://github.com/cofob/fastside/blob/master/services.json) and the [Nitter status page](https://status.d420.de/). A provider is only wired in when its URLs map one to one from the original site, so a redirect never lands on a search page.
+Reroute Web is a routing tool, not an anonymity service.
 
-| Platform | Wired in | Not wired in, and why |
-|---|---|---|
-| <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" width="16" height="16" alt=""> X | Xitter, Nitter via Fastside; XCancel and nitter.net as backups | Sotwe, TwStalker, Twitee and xTwitterViewer are closed scraper sites with no failover. Other single Nitter instances come and go, which is exactly what Fastside covers. |
-| <img src="https://www.google.com/s2/favicons?domain=instagram.com&sz=32" width="16" height="16" alt=""> Instagram | Imginn, KittyGram via Fastside | Dumpor and AnonyIG were not verified to mirror Instagram's paths. Proxigram has no live public instances. |
-| <img src="https://www.google.com/s2/favicons?domain=tiktok.com&sz=32" width="16" height="16" alt=""> TikTok | ExportTok, ProxiTok via Fastside | Urlebird URLs need a title slug that the TikTok URL does not contain. Tikvib was not verified. |
-| <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" width="16" height="16" alt=""> Reddit | Old Reddit, Redlib via Fastside | Photon and Eddrit run as single instances with no failover. |
-| 📰 Articles | archive.today (.is, .ph; .li and .md as backups), SMRY, UnWall | Bypass Paywalls Clean is an extension, not a URL service. 12ft.io is gone. Wayback rarely has paywalled text. |
+- Redirects disclose the requested URL or identifier to the selected provider. Fastside receives URLs routed through it.
+- Health checks contact provider homepages and may expose your IP address. They do not include the content URL.
+- The userscript and scriptlet use local browser storage for provider status and loop protection. External providers have their own privacy policies.
+- AdGuard stable rules can redirect before a request reaches the original site; userscripts and uBlock Origin cannot guarantee that the original site receives no request.
+- The project cannot guarantee third-party uptime, archive availability, accuracy or support for private/authenticated content.
+- Instagram stories and highlights are excluded; ProxiTok requires a username for TikTok videos; short share URLs may need to resolve on the original website first.
+- Article patterns are intentionally conservative and are not individually verified against every live publisher.
+- Automated tests simulate the filtering engine and browser runtime; they do not replace testing in actual browsers or checking external provider availability.
 
-## Experimental lists
-
-> [!WARNING]
-> Experimental lists send you to closed scraper sites and single-instance frontends found on [FMHY's social media tools](https://fmhy.net/social-media-tools). Their URL mappings were checked against each site's own links or source code, but not every provider was opened in a real browser, and some may stop working without notice. They are published separately so the stable lists above never change because of them. Do not combine an experimental list with the stable list for the same platform.
-
-| List | Sends you to | How | Backups | AdGuard |
-|---|---|---|---|---|
-| `twitter-twstalker` | TwStalker | Same paths (`/user`, `/user/status/ID`) | XCancel, nitter.net | ✅ |
-| `twitter-sotwe` | Sotwe | Profiles only; Sotwe has no post pages | TwStalker | ✅ |
-| `instagram-dumpor` | Dumpor | Profiles at `/v/user/`; posts stay on Instagram | Imginn | ✅ |
-| `instagram-anonyig` | AnonyIG | [Search box handoff](#search-box-handoff), profiles | Imginn | ✅ |
-| `tiktok-einzz` | EinzzTools | [Search box handoff](#search-box-handoff), profiles and videos | ExportTok | ✅ |
-| `tiktok-tikvib` | TikVib | [Search box handoff](#search-box-handoff), profiles and videos | ExportTok | ✅ |
-| `tiktok-peekprofile` | PeekProfile | [Search box handoff](#search-box-handoff), profiles | ExportTok | ✅ |
-| `facebook` | PeekVoya | [Search box handoff](#search-box-handoff), public profiles and pages (`/name`, `profile.php?id=N`) | None | ✅ |
-| `pinterest` | [Pinless](https://github.com/bunk-im/pinless) | Pins, profiles and boards on pinterest.com and 10 country domains | Other Pinless instances | ✅ |
-| `tumblr` | [PriviBlur](https://github.com/syeopite/priviblur) via Fastside | Blogs and posts on `www.tumblr.com/blog` and `blog.tumblr.com` | pb.bloat.cat | ✅ |
-| `youtube` | [Invidious](https://invidious.io/) via Fastside | Videos, Shorts, `youtu.be`, `@handle` and `/channel/` pages, playlists. Embeds and YouTube Music are left alone | Piped via Fastside | ✅ |
-| `twitch` | [SafeTwitch](https://codeberg.org/dragongoose/safetwitch) via Fastside | Channels, VODs, clips | Twineo | ✅ |
-| `bluesky` | [WitchSky](https://witchsky.app/) | Profiles and posts, same paths | Skyview (posts) | ✅ |
-| `telegram` | `t.me/s/` web preview | Public channels and their posts; invite links are left alone | None | ❌ Needs the loop guard below |
-| `new-platforms` | All of the above for Facebook, Pinterest, Tumblr, Twitch, Bluesky and Telegram | | | ✅ (without Telegram) |
-
-**uBlock Origin** uses its own scriptlet file for experimental lists. Add this URL to `userResourcesLocation` next to the stable one (separated by a space):
-
-```text
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/reroute-web-experimental.resources.js
-```
+## FAQ
 
 <details>
-<summary><b>AdGuard list URLs</b> (turn on <b>Trusted</b>)</summary>
+<summary><b>Nothing is redirected. What should I check?</b></summary>
 
-```text
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/twitter-twstalker.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/twitter-sotwe.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/instagram-dumpor.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/instagram-anonyig.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/tiktok-einzz.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/tiktok-tikvib.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/tiktok-peekprofile.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/facebook.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/pinterest.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/tumblr.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/youtube.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/twitch.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/bluesky.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/new-platforms.txt
-```
+Verify that your URL is covered in [Supported URLs](#supported-urls), and that exactly one matching subscription is enabled. In AdGuard, enable Trusted and check the engine version. In a userscript manager, enable user scripts, grant site access and confirm the script runs on the site. In uBlock Origin, verify the resource URL and refresh the filter caches. Open a new tab or reload the page.
 
 </details>
 
 <details>
-<summary><b>Userscript URLs</b></summary>
+<summary><b>The alternative site is down or displays an error.</b></summary>
 
-```text
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/twitter-twstalker.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/twitter-sotwe.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/instagram-dumpor.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/instagram-anonyig.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/tiktok-einzz.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/tiktok-tikvib.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/tiktok-peekprofile.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/facebook.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/pinterest.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/tumblr.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/youtube.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/twitch.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/bluesky.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/telegram.user.js
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/new-platforms.user.js
-```
+Switch to a matching alternate subscription in the catalog, especially when using AdGuard. If Fastside itself is unavailable, switch to a direct provider. Try archive.ph when archive.is is unreachable. Automatic backups check reachability, not whether an individual post can be retrieved.
 
 </details>
 
 <details>
-<summary><b>uBlock Origin list URLs</b></summary>
+<summary><b>How can I open the original website?</b></summary>
 
-```text
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/twitter-twstalker.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/twitter-sotwe.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/instagram-dumpor.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/instagram-anonyig.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/tiktok-einzz.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/tiktok-tikvib.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/tiktok-peekprofile.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/facebook.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/pinterest.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/tumblr.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/youtube.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/twitch.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/bluesky.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/telegram.txt
-https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/new-platforms.txt
-```
-
-</details>
-
-### Search box handoff
-
-EinzzTools, TikVib, PeekProfile, AnonyIG and PeekVoya have **no address for a profile or video**. They only have a search box. A redirect alone would land you on their home page, so these lists do two things:
-
-1. The redirect rule sends you to `https://viewer/#reroute=VALUE`, where `VALUE` is a cleaned TikTok, Instagram or Facebook address or username (tracking parameters removed). The fragment after `#` is never sent to the viewer's server.
-2. A small script on the viewer's page removes the fragment, types `VALUE` into the search box and presses its button. It ships inside the same userscript, uBO list and AdGuard list (as a trusted `#%#` JavaScript rule), so one subscription covers both steps.
-
-The script only fills the search box. It never reads cookies, never touches EinzzTools' optional **TikTok session ID** field, and sends nothing anywhere itself. Its selectors were written from each site's public description, not from a live page, so if a viewer redesigns its form the handoff simply stops at the viewer's home page. Selectors live in `handoff` in [`config/experimental.toml`](config/experimental.toml).
-
-### Loop guard
-
-Telegram's `t.me/s/name` preview only exists for public channels; for users, bots and groups Telegram sends you straight back to `t.me/name`. The userscripts and uBO scriptlet remember their last redirect in the tab's `sessionStorage` for 15 seconds and keep a page they were just sent back to. AdGuard lists cannot do this, so Telegram is userscript and uBO only.
-
-### Not wired in
-
-| Provider (FMHY) | Why |
-|---|---|
-| Twitee, xTwitterViewer | No public URL format found for profiles or posts |
-| Urlebird | Video URLs need a title slug the TikTok URL does not contain |
-| Tumgik, Tumlook | Blog pages only and could not be verified (Tumgik disallows automated access) |
-| Binternet, PinLite | Pinless covers the same pages with an open-source, multi-instance backend |
-| Materialious, TypeType, Pigeonduck, FocusTube | Single instances; Invidious via Fastside covers YouTube with failover |
-| TwitchUnblock | A player for Twitch itself, not a URL frontend |
-| BskyViewer | Search box only, and Bluesky already shows most profiles without an account |
-| MikuInvidious (Bilibili) | No live public instances in Fastside |
-| FB Login Wall Remover, Bilibili scripts | Userscripts of their own; install them directly |
-
-## What is redirected
-
-| Platform | Redirected | Left alone |
-|---|---|---|
-| **X / Twitter** | Profiles, posts (including `/photo/N`, `/video/N`, `/analytics`), `/i/web/status/ID` | Home, search, settings, messages, notifications, login, Grok, communities, lists, hashtags |
-| **Instagram** | Profiles, posts, reels, `/reels/CODE`, `/tv/CODE`, username-scoped `/user/p/CODE` and `/user/reel/CODE` | Home, explore, direct, stories, share links, login and account pages |
-| **TikTok** | Profiles, videos, photo posts | Short links (`vm.`, `vt.`, `/t/`), which resolve first and are then rewritten, live pages, search |
-| **Reddit** | Every page on `www`, `new`, `np`, `m`, `amp`, `i` and `sh` hosts. Galleries open as their thread. | Login, settings, chat, mod tools, media, polls, notifications, compose, answers, share links (`/r/x/s/...`) |
-| **Articles** | Article URLs on 14 publishers, with tracking parameters (`utm_*`, `fbclid`, `gclid`, `igsh`, `ttclid`, `source`) removed | Section and home pages, and any article URL with a parameter not on that list |
-
-Supported publishers are Folha, O Globo, Valor, The New York Times, Bloomberg, Financial Times, The Economist, Wired, The Atlantic, Scientific American, Harvard Business Review, The Washington Post, The Telegraph and Fortune.
-
-To stay on new Reddit for one page, add `?new_reddit=true` to the address.
-
-## Compatibility
-
-| Platform | Support |
-|---|---|
-| AdGuard for Windows, Mac, Android (CoreLibs 1.17+) | ✅ |
-| AdGuard Browser Extension 5.5+ (MV2 and MV3) | ✅ Rules stay RE2-compatible for MV3 |
-| AdGuard for iOS, Safari, AdGuard DNS, AdGuard Home | ❌ No `$urltransform` |
-| uBlock Origin (Firefox) | ✅ Through the [uBO lists](#ublock-origin) and their scriptlet |
-| uBlock Origin Lite, Brave, other blockers | ❌ Use the [userscripts](#userscripts) |
-| Tampermonkey, Violentmonkey (Firefox) | ✅ Through the [userscripts](#userscripts) |
-
-## Known limitations
-
-- **Privacy.** Redirects send the page URL to the provider you chose. Fallback lists also send it to Fastside. The backup check in userscripts and uBO lists contacts each provider's home page without the URL, which still tells the provider your IP address. Review their privacy practices before subscribing.
-- **No uptime detection in AdGuard lists.** A `$urltransform` filter cannot see whether a provider is up. That is why every platform has a fallback list, and why the userscripts and uBO lists check providers themselves.
-- **Backup checks.** The first visit after the cache expires waits for the check, up to 4 seconds per offline provider. A provider that answers but shows its own error page (for example a Nitter instance that is rate-limited by X) counts as up.
-- **Instagram.** Imginn shows every post type under `/p/`, so reels open there too. Stories and highlights are not redirected.
-- **TikTok.** ProxiTok needs a username, so `tiktok.com/@/video/ID` links stay on TikTok in the fallback list.
-- **Articles.** Patterns are conservative per publisher and are not live-verified one by one. archive.today shows its newest snapshot, so a breaking story may not be archived yet. Only use content you are entitled to read.
-- **Tests.** The test suite simulates AdGuard's documented matching rules against the generated lists. It does not run the AdGuard engine, so a quick check in a real browser after changes is still worthwhile.
-
-## Troubleshooting
-
-<details>
-<summary><b>Nothing is redirected</b></summary>
-
-<br>
-
-Check that the list is marked **Trusted**, that AdGuard is up to date (see [Compatibility](#compatibility)), and reload the tab. `$urltransform` rules only apply to page loads, not to links already open.
+Disable the matching subscription or script temporarily, or pause AdGuard for the site. With AdGuard, a domain-specific exception such as `@@||example.com^$urltransform` can exclude a website. For Reddit, append `?new_reddit=true` (or `&new_reddit=true` when the URL already has a query).
 
 </details>
 
 <details>
-<summary><b>The alternative site shows an error</b></summary>
+<summary><b>Can I choose my own instance?</b></summary>
 
-<br>
-
-The provider is down or rate-limited. Switch that platform to its fallback list, see [When a provider goes down](#when-a-provider-goes-down).
+Fork the repository, change the provider replacement and homepage in the appropriate TOML file, regenerate the distributions and subscribe to your fork's raw URLs.
 
 </details>
 
 <details>
-<summary><b>I need the original site for one page</b></summary>
+<summary><b>Why is a provider or platform missing?</b></summary>
 
-<br>
-
-Pause AdGuard protection for that site, or add `@@||example.com^$urltransform` to your user rules. For Reddit, add `?new_reddit=true` to the address.
+A useful redirect requires predictable URLs or a reliable handoff. Providers with unclear routes, no working instances or unsupported interactions may be excluded or kept experimental. You can [suggest a provider](https://github.com/lucasvhol/reroute-web/issues/new) with sample source and destination URLs.
 
 </details>
 
 ## Development
 
-Everything, AdGuard lists, userscripts and uBO lists, is generated from one file, [`config/redirector.toml`](config/redirector.toml). It holds the version, every platform's routes and reserved paths, every provider's replacement URLs and backups, and the list of published filters. Patterns are written with plain `/`; the generator adds AdGuard escaping.
+Requirements: Python 3.11+, [uv](https://docs.astral.sh/uv/) and Node.js (CI uses Node 22).
 
 ```bash
-uv run python scripts/generate_filters.py           # regenerate filters/, userscripts/ and ubo/
-uv run python scripts/generate_filters.py --check   # fail if anything is stale (CI)
-uv run pytest -q                                     # simulate every filter, run every userscript and the uBO scriptlet in Node
+git clone https://github.com/lucasvhol/reroute-web.git
+cd reroute-web
+uv sync --dev
+
+uv run python scripts/generate_filters.py
+uv run python scripts/generate_filters.py --check
 uv run ruff check .
+uv run pytest -q
 ```
 
-| Path | Purpose |
-|---|---|
-| `config/redirector.toml` | Version, routes, reserved paths, providers and filter definitions |
-| `config/experimental.toml` | Experimental providers and platforms, published under `experimental/` with their own version |
-| `scripts/handoff.js` | Search box handoff for viewers without deep links (experimental lists) |
-| `tests/test_experimental.py` | Experimental lists in all three formats, the loop guard and the handoff script |
-| `scripts/generate_filters.py` | Builds `filters/`, `userscripts/` and `ubo/`, with `--check` for CI |
-| `scripts/redirect_engine.js` | Runtime shared by the userscripts and the uBO scriptlet: rules, backups and provider checks |
-| `tests/test_rules.py` | Parses the generated lists and simulates AdGuard matching, exceptions and redirect loops |
-| `tests/test_userscripts.py` | Runs the generated userscripts in Node against the same cases and the backup scenarios (needs Node.js) |
-| `tests/test_ubo.py` | Parses the scriptlet like uBO does and runs it in Node against the same cases |
-| `filters/` | Generated subscriptions (committed, never edit by hand) |
-| `userscripts/` | Generated userscripts (committed, never edit by hand) |
-| `ubo/` | Generated uBO lists and the scriptlet resource file (committed, never edit by hand) |
-| `assets/` | Project icon |
+The generator writes all published distributions. CI runs linting, verifies that generated files are up to date, and executes the rule and JavaScript tests.
 
-Experimental providers go in [`config/experimental.toml`](config/experimental.toml) instead, with cases in `tests/test_experimental.py`; promoting one means moving its table and `[[filters]]` entry to `redirector.toml`. To add a provider, add a `[platforms.<id>.providers.<name>]` table with one replacement per route, add a `[[filters]]` entry, regenerate, and add test cases. To add a backup only, add the provider table and name it in another provider's `fallbacks`. Existing filter and userscript file names must never change, because they are subscription and update URLs.
+| Path | Purpose |
+| :--- | :--- |
+| [config/redirector.toml](config/redirector.toml) | Stable route definitions, providers, backups and subscriptions |
+| [config/experimental.toml](config/experimental.toml) | Experimental providers, handoff selectors and subscriptions |
+| [scripts/generate_filters.py](scripts/generate_filters.py) | Generates all three distribution formats |
+| [scripts/redirect_engine.js](scripts/redirect_engine.js) | Shared JavaScript routing and fallback runtime |
+| [scripts/handoff.js](scripts/handoff.js) | Search-form handoff |
+| [tests/](tests/) | Filter simulation, generated userscript and uBO tests, experimental regressions |
+| [filters/](filters/) | Generated AdGuard subscriptions |
+| [userscripts/](userscripts/) | Generated userscripts |
+| [ubo/](ubo/) | Generated uBlock Origin lists and resources |
+| [assets/](assets/) | Project artwork |
+
+> [!IMPORTANT]
+> Do not edit generated files directly or rename published subscription paths. Existing installations depend on their URLs and userscript metadata.
+
+## Contributing
+
+Contributions, provider suggestions and reproducible bug reports are welcome.
+
+1. Check [existing issues](https://github.com/lucasvhol/reroute-web/issues) and the relevant configuration.
+2. For a new provider, add its home, routes and optional backups to the appropriate TOML file. Use the experimental configuration for unverified or unstable providers.
+3. Add a filter entry if it should be published separately, regenerate outputs and add regression tests.
+4. Run the validation commands above and submit a [pull request](https://github.com/lucasvhol/reroute-web/pulls).
+
+When reporting a problem, include your browser, blocker or userscript manager and version, the subscription name, an example source URL, expected and observed destinations, and whether the provider works directly. Remove private tokens or personal information.
 
 ## Credits
 
-- [AdGuard `$urltransform` documentation](https://adguard.com/kb/general/ad-filtering/create-own-filters/#urltransform-modifier)
-- [Fastside](https://github.com/cofob/fastside), [Nitter](https://github.com/zedeus/nitter), [KittyGram](https://codeberg.org/irelephant/kittygram), [ProxiTok](https://github.com/pablouser1/ProxiTok), [Redlib](https://github.com/redlib-org/redlib)
-- [Old Reddit Redirect](https://github.com/tom-james-watson/old-reddit-redirect) for the list of Reddit pages old Reddit cannot show
-- [FMHY](https://fmhy.net/) for the provider survey
+- [AdGuard filtering syntax](https://adguard.com/kb/general/ad-filtering/create-own-filters/) and [uBlock Origin](https://github.com/gorhill/uBlock)
+- [Tampermonkey](https://www.tampermonkey.net/), [Violentmonkey](https://violentmonkey.github.io/), and [ScriptCat](https://github.com/scriptscat/scriptcat)
+- [Fastside](https://github.com/cofob/fastside), [Nitter](https://github.com/zedeus/nitter), [KittyGram](https://codeberg.org/irelephant/kittygram), [ProxiTok](https://github.com/pablouser1/ProxiTok), [Redlib](https://github.com/redlib-org/redlib), and other frontend maintainers
+- [Old Reddit Redirect](https://github.com/tom-james-watson/old-reddit-redirect) for Reddit route exclusions
+- [FMHY](https://fmhy.net/) for provider discovery
 
 ## License
 
