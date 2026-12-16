@@ -1,5 +1,9 @@
 """Generate AdGuard lists, userscripts and uBlock Origin lists from config/redirector.toml.
 
+Stable lists come from config/redirector.toml. Experimental lists come from config/experimental.toml,
+which may add providers to stable platforms or define new platforms, and are written to an
+`experimental/` subfolder of each output folder so stable subscriptions never change because of it.
+
 Usage:
     python scripts/generate_filters.py           # write filters/, userscripts/ and ubo/
     python scripts/generate_filters.py --check   # exit 1 if any generated file is stale
@@ -16,15 +20,21 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config" / "redirector.toml"
+EXPERIMENTAL = ROOT / "config" / "experimental.toml"
+EXPERIMENTAL_DIR = "experimental"
 OUT = ROOT / "filters"
 USERSCRIPTS = ROOT / "userscripts"
 UBO = ROOT / "ubo"
 UBO_RESOURCES = UBO / "reroute-web.resources.js"
 UBO_SCRIPTLET = "reroute-web.js"
+UBO_EXPERIMENTAL_RESOURCES = UBO / EXPERIMENTAL_DIR / "reroute-web-experimental.resources.js"
+UBO_EXPERIMENTAL_SCRIPTLET = "reroute-web-experimental.js"
 ENGINE = ROOT / "scripts" / "redirect_engine.js"
+HANDOFF = ROOT / "scripts" / "handoff.js"
 HOMEPAGE = "https://github.com/lucasvhol/reroute-web"
 RAW = "https://raw.githubusercontent.com/lucasvhol/reroute-web/main"
 
@@ -51,6 +61,59 @@ class Rule:
 @cache
 def load_config() -> dict:
     return tomllib.loads(CONFIG.read_text(encoding="utf-8"))
+
+
+@cache
+def load_experimental() -> dict:
+    return tomllib.loads(EXPERIMENTAL.read_text(encoding="utf-8"))
+
+
+@cache
+def platforms() -> dict:
+    """Stable platforms plus experimental ones and experimental providers on stable platforms."""
+    merged = {
+        pid: {**platform, "providers": dict(platform["providers"])}
+        for pid, platform in load_config()["platforms"].items()
+    }
+    for pid, platform in load_experimental()["platforms"].items():
+        if pid not in merged:
+            merged[pid] = platform
+            continue
+        extra = set(platform) - {"providers"}
+        assert not extra, f"experimental.toml may only add providers to stable platform {pid}, not {extra}"
+        clash = set(platform["providers"]) & set(merged[pid]["providers"])
+        assert not clash, f"experimental.toml redefines stable providers {clash} of {pid}"
+        merged[pid]["providers"].update(platform["providers"])
+    return merged
+
+
+def is_experimental(filter_def: dict) -> bool:
+    return filter_def.get("channel") == EXPERIMENTAL_DIR
+
+
+@cache
+def all_filters() -> tuple[dict, ...]:
+    """Stable filter definitions, then experimental ones tagged with their channel."""
+    experimental = [{**f, "channel": EXPERIMENTAL_DIR} for f in load_experimental()["filters"]]
+    names = [f["name"] for f in load_config()["filters"]]
+    assert len(set(names)) == len(names) and len({f["name"] for f in experimental}) == len(experimental)
+    return (*load_config()["filters"], *experimental)
+
+
+def subdir(filter_def: dict) -> str:
+    return f"{EXPERIMENTAL_DIR}/" if is_experimental(filter_def) else ""
+
+
+def version(filter_def: dict) -> str:
+    return (load_experimental() if is_experimental(filter_def) else load_config())["version"]
+
+
+def title(filter_def: dict) -> str:
+    return f"Reroute Web{' (experimental)' if is_experimental(filter_def) else ''} - {filter_def['name']}"
+
+
+def provider(platform_id: str, provider_id: str) -> dict:
+    return platforms()[platform_id]["providers"][provider_id]
 
 
 def escape_slashes(text: str) -> str:
@@ -80,7 +143,7 @@ def route_replacement(provider: dict, route_id: str) -> str | None:
 
 
 def build_rules(platform_id: str, provider_id: str) -> Iterator[Rule]:
-    platform = load_config()["platforms"][platform_id]
+    platform = platforms()[platform_id]
     providers = platform["providers"]
     provider = providers[provider_id]
     for route in platform["routes"]:
@@ -106,18 +169,46 @@ def build_rules(platform_id: str, provider_id: str) -> Iterator[Rule]:
 
 
 def describe(parts: list[list[str]]) -> str:
-    platforms = load_config()["platforms"]
-    return "; ".join(
-        f"{platforms[p]['title']} to {platforms[p]['providers'][v]['name']}" for p, v in parts
-    )
+    return "; ".join(f"{platforms()[p]['title']} to {provider(p, v)['name']}" for p, v in parts)
 
 
-def render(filter_def: dict) -> str:
-    config = load_config()
+def adguard_parts(filter_def: dict) -> list[list[str]]:
+    """Parts whose provider can run as a plain AdGuard rule (`adguard = false` opts out)."""
+    return [[p, v] for p, v in filter_def["parts"] if provider(p, v).get("adguard", True)]
+
+
+def handoff_providers(filter_def: dict, parts: list[list[str]] | None = None) -> dict[str, dict]:
+    """Search box handoff settings by viewer host (without www.), for primaries and their backups."""
+    found = {}
+    for platform_id, provider_id in filter_def["parts"] if parts is None else parts:
+        for pid in (provider_id, *provider(platform_id, provider_id).get("fallbacks", ())):
+            candidate = provider(platform_id, pid)
+            if "handoff" in candidate:
+                host = urlsplit(candidate["home"]).hostname.removeprefix("www.")
+                settings = candidate["handoff"]
+                found[host] = {key: settings[key] for key in ("input", "submit") if key in settings}
+    return dict(sorted(found.items()))
+
+
+def handoff_code(providers: dict[str, dict]) -> str:
+    code = HANDOFF.read_text(encoding="utf-8")
+    return code.replace("/*HANDOFF*/{}", json.dumps(providers, ensure_ascii=False))
+
+
+def one_line(code: str) -> str:
+    """Join code written for it (whole-line comments, explicit semicolons) into one line."""
+    return " ".join(line.strip() for line in code.splitlines() if line.strip() and not line.lstrip().startswith("//"))
+
+
+def render(filter_def: dict) -> str | None:
+    """The AdGuard list, or None when no part of the filter can run in AdGuard."""
+    parts = adguard_parts(filter_def)
+    if not parts:
+        return None
     header = [
-        f"! Title: Reroute Web - {filter_def['name']}",
-        f"! Description: Redirects {describe(filter_def['parts'])}.",
-        f"! Version: {config['version']}",
+        f"! Title: {title(filter_def)}",
+        f"! Description: Redirects {describe(parts)}.",
+        f"! Version: {version(filter_def)}",
         "! Expires: 1 day",
         f"! Homepage: {HOMEPAGE}",
         "! License: MIT",
@@ -125,10 +216,13 @@ def render(filter_def: dict) -> str:
     ]
     body = [
         line
-        for platform_id, provider_id in filter_def["parts"]
+        for platform_id, provider_id in parts
         for rule in build_rules(platform_id, provider_id)
         for line in rule.lines()
     ]
+    if handoff := handoff_providers(filter_def, parts):
+        # The search box handoff runs as a trusted JavaScript rule on the viewer's own site.
+        body.append(f"{','.join(handoff)}#%#{one_line(handoff_code(handoff))}")
     return "\n".join(header + body) + "\n"
 
 
@@ -174,36 +268,40 @@ def has_fallbacks(filter_def: dict) -> bool:
 
 
 def source_hosts(filter_def: dict) -> list[str]:
-    platforms = load_config()["platforms"]
     return list(
         dict.fromkeys(
             host
             for platform_id, _ in filter_def["parts"]
-            for route in platforms[platform_id]["routes"]
+            for route in platforms()[platform_id]["routes"]
             for host in route["hosts"]
         )
     )
 
 
+def script_hosts(filter_def: dict) -> list[str]:
+    """Hosts the userscript and uBO scriptlet run on: sources, then search box handoff viewers."""
+    return list(dict.fromkeys([*source_hosts(filter_def), *handoff_providers(filter_def)]))
+
+
 def describe_fallbacks(filter_def: dict) -> str:
-    platforms = load_config()["platforms"]
-    names = [
-        platforms[p]["providers"][f]["name"]
-        for p, v in filter_def["parts"]
-        for f in platforms[p]["providers"][v].get("fallbacks", ())
-    ]
+    names = [provider(p, f)["name"] for p, v in filter_def["parts"] for f in provider(p, v).get("fallbacks", ())]
     return f" Backups: {', '.join(dict.fromkeys(names))}." if names else ""
 
 
 def match_patterns(filter_def: dict) -> list[str]:
     # "*." in a match pattern also matches the bare domain.
-    return [f"*://*.{host}/*" for host in source_hosts(filter_def)]
+    return [f"*://*.{host}/*" for host in script_hosts(filter_def)]
+
+
+def script_code(rules: str, handoff: dict[str, dict]) -> str:
+    """The redirect engine with its rules, followed by the search box handoff when it is needed."""
+    code = ENGINE.read_text(encoding="utf-8").replace("/*RULES*/[]", rules)
+    return code + handoff_code(handoff) if handoff else code
 
 
 def render_userscript(filter_def: dict) -> str:
-    config = load_config()
     name = filter_def["name"]
-    url = f"{RAW}/userscripts/{name}.user.js"
+    url = f"{RAW}/userscripts/{subdir(filter_def)}{name}.user.js"
     if has_fallbacks(filter_def):
         # The cross-origin request API reads a provider's status code despite the page's CSP.
         grants = ["GM.xmlHttpRequest", "GM_xmlhttpRequest"]
@@ -212,10 +310,10 @@ def render_userscript(filter_def: dict) -> str:
         grants, connects = ["none"], []
     header = [
         "// ==UserScript==",
-        f"// @name         Reroute Web - {name}",
+        f"// @name         {title(filter_def)}",
         # Kept from the old repository name: managers identify installed scripts by name and namespace.
         "// @namespace    https://github.com/lucasvhol/adguard-access-redirector",
-        f"// @version      {config['version']}",
+        f"// @version      {version(filter_def)}",
         f"// @description  Redirects {describe(filter_def['parts'])}.{describe_fallbacks(filter_def)}",
         f"// @homepageURL  {HOMEPAGE}",
         f"// @supportURL   {HOMEPAGE}/issues",
@@ -231,60 +329,77 @@ def render_userscript(filter_def: dict) -> str:
         *[f"// @connect      {host}" for host in connects],
         "// ==/UserScript==",
         "",
-        f"// Generated by scripts/generate_filters.py from config/redirector.toml ({name}). Do not edit.",
+        f"// Generated by scripts/generate_filters.py from {config_name(filter_def)} ({name}). Do not edit.",
     ]
     rules = json.dumps(script_rules(filter_def), indent=1, ensure_ascii=False)
-    engine = ENGINE.read_text(encoding="utf-8").replace("/*RULES*/[]", rules)
-    return "\n".join(header) + "\n" + engine
+    return "\n".join(header) + "\n" + script_code(rules, handoff_providers(filter_def))
 
 
-def render_ubo_resources() -> str:
+def config_name(filter_def: dict) -> str:
+    return (EXPERIMENTAL if is_experimental(filter_def) else CONFIG).relative_to(ROOT).as_posix()
+
+
+def ubo_resources_path(filter_def: dict) -> Path:
+    return UBO_EXPERIMENTAL_RESOURCES if is_experimental(filter_def) else UBO_RESOURCES
+
+
+def ubo_scriptlet(filter_def: dict) -> str:
+    return UBO_EXPERIMENTAL_SCRIPTLET if is_experimental(filter_def) else UBO_SCRIPTLET
+
+
+def render_ubo_resources(experimental: bool = False) -> str:
     """One uBO scriptlet resource holding every list's rules, selected by the list name argument.
 
     uBO's resource parser ends a resource at the first empty line, drops lines starting with
     "// " or "#", and strips /* ... */ blocks from the code, so the output has none of those.
+    Stable and experimental lists each get their own resource file and scriptlet name.
     """
-    config = load_config()
-    lists = {f["name"]: script_rules(f) for f in config["filters"]}
+    filters = [f for f in all_filters() if is_experimental(f) == experimental]
+    sample = filters[0]
+    lists = {f["name"]: script_rules(f) for f in filters}
+    handoff = {host: cfg for f in filters for host, cfg in handoff_providers(f).items()}
     # Escaping "*" keeps "/*" and "*/" out of the rule data; JSON.parse reads it back unchanged.
     data = json.dumps(lists, separators=(",", ":"), ensure_ascii=True).replace("*", "\\u002a")
-    engine = ENGINE.read_text(encoding="utf-8").replace("/*RULES*/[]", "LISTS[name]")
+    engine = script_code("LISTS[name]", dict(sorted(handoff.items())))
     code = "\n".join(line for line in engine.splitlines() if line.strip() and not line.lstrip().startswith("//"))
     body = f"function accessRedirector(name = '') {{\nconst LISTS = JSON.parse({json.dumps(data)});\n"
     body += "if (!Object.prototype.hasOwnProperty.call(LISTS, name)) return;\n" + code + "\n}"
     assert "/*" not in body and "*/" not in body and "\n\n" not in body
+    path = ubo_resources_path(sample)
     header = [
-        f"# Reroute Web {config['version']} scriptlet for uBlock Origin. {HOMEPAGE}",
-        "# Generated by scripts/generate_filters.py from config/redirector.toml. Do not edit.",
-        f"# Add {RAW}/ubo/{UBO_RESOURCES.name} to the userResourcesLocation advanced setting.",
+        f"# Reroute Web {version(sample)} {'experimental ' * experimental}scriptlet for uBlock Origin. {HOMEPAGE}",
+        f"# Generated by scripts/generate_filters.py from {config_name(sample)}. Do not edit.",
+        f"# Add {RAW}/{path.relative_to(ROOT).as_posix()} to the userResourcesLocation advanced setting.",
         "",
     ]
-    return "\n".join(header) + f"/// {UBO_SCRIPTLET}\n/// world isolated\n{body}\n"
+    return "\n".join(header) + f"/// {ubo_scriptlet(sample)}\n/// world isolated\n{body}\n"
 
 
 def render_ubo(filter_def: dict) -> str:
-    config = load_config()
     name = filter_def["name"]
+    resources = ubo_resources_path(filter_def).relative_to(ROOT).as_posix()
     header = [
-        f"! Title: Reroute Web - {name} (uBlock Origin)",
+        f"! Title: {title(filter_def)} (uBlock Origin)",
         f"! Description: Redirects {describe(filter_def['parts'])}.{describe_fallbacks(filter_def)}",
-        f"! Version: {config['version']}",
+        f"! Version: {version(filter_def)}",
         "! Expires: 1 day",
         f"! Homepage: {HOMEPAGE}",
         "! License: MIT",
-        f"! Needs {RAW}/ubo/{UBO_RESOURCES.name} in uBO's userResourcesLocation. See README.",
+        f"! Needs {RAW}/{resources} in uBO's userResourcesLocation. See README.",
     ]
-    rule = f"{','.join(source_hosts(filter_def))}##+js({UBO_SCRIPTLET.removesuffix('.js')}, {name})"
+    rule = f"{','.join(script_hosts(filter_def))}##+js({ubo_scriptlet(filter_def).removesuffix('.js')}, {name})"
     return "\n".join([*header, rule]) + "\n"
 
 
 def outputs() -> dict[Path, str]:
-    filters = load_config()["filters"]
+    filters = all_filters()
+    adguard = {OUT / f"{subdir(f)}{f['name']}.txt": render(f) for f in filters}
     return {
-        **{OUT / f"{f['name']}.txt": render(f) for f in filters},
-        **{USERSCRIPTS / f"{f['name']}.user.js": render_userscript(f) for f in filters},
-        **{UBO / f"{f['name']}.txt": render_ubo(f) for f in filters},
+        **{path: text for path, text in adguard.items() if text is not None},
+        **{USERSCRIPTS / f"{subdir(f)}{f['name']}.user.js": render_userscript(f) for f in filters},
+        **{UBO / f"{subdir(f)}{f['name']}.txt": render_ubo(f) for f in filters},
         UBO_RESOURCES: render_ubo_resources(),
+        UBO_EXPERIMENTAL_RESOURCES: render_ubo_resources(experimental=True),
     }
 
 
@@ -294,7 +409,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     expected = outputs()
-    existing = [*OUT.glob("*.txt"), *USERSCRIPTS.glob("*.user.js"), *UBO.glob("*")]
+    existing = [
+        *OUT.glob("*.txt"),
+        *OUT.glob(f"{EXPERIMENTAL_DIR}/*.txt"),
+        *USERSCRIPTS.glob("*.user.js"),
+        *USERSCRIPTS.glob(f"{EXPERIMENTAL_DIR}/*.user.js"),
+        *(p for p in UBO.glob("*") if p.is_file()),
+        *UBO.glob(f"{EXPERIMENTAL_DIR}/*"),
+    ]
     stray = sorted(p.relative_to(ROOT).as_posix() for p in existing if p not in expected)
     if args.check:
         stale = [
@@ -309,7 +431,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if stale or stray else 0
 
     for path, text in expected.items():
-        path.parent.mkdir(exist_ok=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
     for name in stray:
         print(f"warning: {name} is not generated by config", file=sys.stderr)

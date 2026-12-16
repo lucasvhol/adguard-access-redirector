@@ -38,8 +38,8 @@ def ubo_resources(text: str) -> dict[str, dict]:
     return resources
 
 
-def scriptlet_code() -> str:
-    resource = ubo_resources(UBO_RESOURCES.read_text())["reroute-web.js"]
+def scriptlet_code(path=UBO_RESOURCES, name="reroute-web.js") -> str:
+    resource = ubo_resources(path.read_text())[name]
     body = re.sub(r"/\*.+?\*/", "", "\n".join(resource["lines"]), flags=re.S).strip()
     assert re.fullmatch(r"function\s+[^(]+\(.*?\)\s*\{.*\}", body, re.S), "uBO would not pass arguments"
     return body
@@ -86,8 +86,8 @@ Promise.all(cases.map(run)).then(results => process.stdout.write(JSON.stringify(
 """
 
 
-def run_scriptlet(cases: list[tuple[str, str]], down: tuple[str, ...] = ()) -> list[str]:
-    payload = json.dumps({"code": scriptlet_code(), "cases": cases, "down": list(down)})
+def run_scriptlet(cases: list[tuple[str, str]], down: tuple[str, ...] = (), code: str | None = None) -> list[str]:
+    payload = json.dumps({"code": code or scriptlet_code(), "cases": cases, "down": list(down)})
     completed = subprocess.run([NODE, "-e", RUNNER], input=payload, capture_output=True, text=True, check=True)
     return json.loads(completed.stdout)
 

@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - pinterest (uBlock Origin)
+! Description: Redirects Pinterest to Pinless. Backups: Pinless (fsky.io), Pinless (nadeko.net), Pinless (pussthecat.org).
+! Version: 1.4.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/reroute-web-experimental.resources.js in uBO's userResourcesLocation. See README.
+pinterest.com,pinterest.co.uk,pinterest.ca,pinterest.com.au,pinterest.de,pinterest.fr,pinterest.es,pinterest.it,pinterest.pt,pinterest.com.mx,pinterest.jp##+js(reroute-web-experimental, pinterest)

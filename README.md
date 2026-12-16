@@ -13,7 +13,7 @@
 [![AdGuard filter](https://img.shields.io/badge/AdGuard-%24urltransform-68bc71)](#quick-install)
 [![uBlock Origin](https://img.shields.io/badge/uBlock%20Origin-list-800000)](#ublock-origin)
 
-[Install](#quick-install) · [Userscripts](#userscripts) · [uBlock Origin](#ublock-origin) · [Backups](#when-a-provider-goes-down) · [What is redirected](#what-is-redirected) · [Limitations](#known-limitations) · [Development](#development)
+[Install](#quick-install) · [Userscripts](#userscripts) · [uBlock Origin](#ublock-origin) · [Backups](#when-a-provider-goes-down) · [Experimental](#experimental-lists) · [What is redirected](#what-is-redirected) · [Limitations](#known-limitations) · [Development](#development)
 
 </div>
 
@@ -210,6 +210,130 @@ Sourced from [FMHY](https://fmhy.net/social-media-tools), [Fastside's service li
 | <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" width="16" height="16" alt=""> Reddit | Old Reddit, Redlib via Fastside | Photon and Eddrit run as single instances with no failover. |
 | 📰 Articles | archive.today (.is, .ph; .li and .md as backups), SMRY, UnWall | Bypass Paywalls Clean is an extension, not a URL service. 12ft.io is gone. Wayback rarely has paywalled text. |
 
+## Experimental lists
+
+> [!WARNING]
+> Experimental lists send you to closed scraper sites and single-instance frontends found on [FMHY's social media tools](https://fmhy.net/social-media-tools). Their URL mappings were checked against each site's own links or source code, but not every provider was opened in a real browser, and some may stop working without notice. They are published separately so the stable lists above never change because of them. Do not combine an experimental list with the stable list for the same platform.
+
+| List | Sends you to | How | Backups | AdGuard |
+|---|---|---|---|---|
+| `twitter-twstalker` | TwStalker | Same paths (`/user`, `/user/status/ID`) | XCancel, nitter.net | ✅ |
+| `twitter-sotwe` | Sotwe | Profiles only; Sotwe has no post pages | TwStalker | ✅ |
+| `instagram-dumpor` | Dumpor | Profiles at `/v/user/`; posts stay on Instagram | Imginn | ✅ |
+| `instagram-anonyig` | AnonyIG | [Search box handoff](#search-box-handoff), profiles | Imginn | ✅ |
+| `tiktok-einzz` | EinzzTools | [Search box handoff](#search-box-handoff), profiles and videos | ExportTok | ✅ |
+| `tiktok-tikvib` | TikVib | [Search box handoff](#search-box-handoff), profiles and videos | ExportTok | ✅ |
+| `tiktok-peekprofile` | PeekProfile | [Search box handoff](#search-box-handoff), profiles | ExportTok | ✅ |
+| `facebook` | PeekVoya | [Search box handoff](#search-box-handoff), public profiles and pages (`/name`, `profile.php?id=N`) | None | ✅ |
+| `pinterest` | [Pinless](https://github.com/bunk-im/pinless) | Pins, profiles and boards on pinterest.com and 10 country domains | Other Pinless instances | ✅ |
+| `tumblr` | [PriviBlur](https://github.com/syeopite/priviblur) via Fastside | Blogs and posts on `www.tumblr.com/blog` and `blog.tumblr.com` | pb.bloat.cat | ✅ |
+| `youtube` | [Invidious](https://invidious.io/) via Fastside | Videos, Shorts, `youtu.be`, `@handle` and `/channel/` pages, playlists. Embeds and YouTube Music are left alone | Piped via Fastside | ✅ |
+| `twitch` | [SafeTwitch](https://codeberg.org/dragongoose/safetwitch) via Fastside | Channels, VODs, clips | Twineo | ✅ |
+| `bluesky` | [WitchSky](https://witchsky.app/) | Profiles and posts, same paths | Skyview (posts) | ✅ |
+| `telegram` | `t.me/s/` web preview | Public channels and their posts; invite links are left alone | None | ❌ Needs the loop guard below |
+| `new-platforms` | All of the above for Facebook, Pinterest, Tumblr, Twitch, Bluesky and Telegram | | | ✅ (without Telegram) |
+
+**uBlock Origin** uses its own scriptlet file for experimental lists. Add this URL to `userResourcesLocation` next to the stable one (separated by a space):
+
+```text
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/reroute-web-experimental.resources.js
+```
+
+<details>
+<summary><b>AdGuard list URLs</b> (turn on <b>Trusted</b>)</summary>
+
+```text
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/twitter-twstalker.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/twitter-sotwe.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/instagram-dumpor.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/instagram-anonyig.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/tiktok-einzz.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/tiktok-tikvib.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/tiktok-peekprofile.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/facebook.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/pinterest.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/tumblr.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/youtube.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/twitch.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/bluesky.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/experimental/new-platforms.txt
+```
+
+</details>
+
+<details>
+<summary><b>Userscript URLs</b></summary>
+
+```text
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/twitter-twstalker.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/twitter-sotwe.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/instagram-dumpor.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/instagram-anonyig.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/tiktok-einzz.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/tiktok-tikvib.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/tiktok-peekprofile.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/facebook.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/pinterest.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/tumblr.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/youtube.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/twitch.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/bluesky.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/telegram.user.js
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/experimental/new-platforms.user.js
+```
+
+</details>
+
+<details>
+<summary><b>uBlock Origin list URLs</b></summary>
+
+```text
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/twitter-twstalker.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/twitter-sotwe.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/instagram-dumpor.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/instagram-anonyig.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/tiktok-einzz.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/tiktok-tikvib.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/tiktok-peekprofile.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/facebook.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/pinterest.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/tumblr.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/youtube.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/twitch.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/bluesky.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/telegram.txt
+https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/new-platforms.txt
+```
+
+</details>
+
+### Search box handoff
+
+EinzzTools, TikVib, PeekProfile, AnonyIG and PeekVoya have **no address for a profile or video**. They only have a search box. A redirect alone would land you on their home page, so these lists do two things:
+
+1. The redirect rule sends you to `https://viewer/#reroute=VALUE`, where `VALUE` is a cleaned TikTok, Instagram or Facebook address or username (tracking parameters removed). The fragment after `#` is never sent to the viewer's server.
+2. A small script on the viewer's page removes the fragment, types `VALUE` into the search box and presses its button. It ships inside the same userscript, uBO list and AdGuard list (as a trusted `#%#` JavaScript rule), so one subscription covers both steps.
+
+The script only fills the search box. It never reads cookies, never touches EinzzTools' optional **TikTok session ID** field, and sends nothing anywhere itself. Its selectors were written from each site's public description, not from a live page, so if a viewer redesigns its form the handoff simply stops at the viewer's home page. Selectors live in `handoff` in [`config/experimental.toml`](config/experimental.toml).
+
+### Loop guard
+
+Telegram's `t.me/s/name` preview only exists for public channels; for users, bots and groups Telegram sends you straight back to `t.me/name`. The userscripts and uBO scriptlet remember their last redirect in the tab's `sessionStorage` for 15 seconds and keep a page they were just sent back to. AdGuard lists cannot do this, so Telegram is userscript and uBO only.
+
+### Not wired in
+
+| Provider (FMHY) | Why |
+|---|---|
+| Twitee, xTwitterViewer | No public URL format found for profiles or posts |
+| Urlebird | Video URLs need a title slug the TikTok URL does not contain |
+| Tumgik, Tumlook | Blog pages only and could not be verified (Tumgik disallows automated access) |
+| Binternet, PinLite | Pinless covers the same pages with an open-source, multi-instance backend |
+| Materialious, TypeType, Pigeonduck, FocusTube | Single instances; Invidious via Fastside covers YouTube with failover |
+| TwitchUnblock | A player for Twitch itself, not a URL frontend |
+| BskyViewer | Search box only, and Bluesky already shows most profiles without an account |
+| MikuInvidious (Bilibili) | No live public instances in Fastside |
+| FB Login Wall Remover, Bilibili scripts | Userscripts of their own; install them directly |
+
 ## What is redirected
 
 | Platform | Redirected | Left alone |
@@ -288,6 +412,9 @@ uv run ruff check .
 | Path | Purpose |
 |---|---|
 | `config/redirector.toml` | Version, routes, reserved paths, providers and filter definitions |
+| `config/experimental.toml` | Experimental providers and platforms, published under `experimental/` with their own version |
+| `scripts/handoff.js` | Search box handoff for viewers without deep links (experimental lists) |
+| `tests/test_experimental.py` | Experimental lists in all three formats, the loop guard and the handoff script |
 | `scripts/generate_filters.py` | Builds `filters/`, `userscripts/` and `ubo/`, with `--check` for CI |
 | `scripts/redirect_engine.js` | Runtime shared by the userscripts and the uBO scriptlet: rules, backups and provider checks |
 | `tests/test_rules.py` | Parses the generated lists and simulates AdGuard matching, exceptions and redirect loops |
@@ -298,7 +425,7 @@ uv run ruff check .
 | `ubo/` | Generated uBO lists and the scriptlet resource file (committed, never edit by hand) |
 | `assets/` | Project icon |
 
-To add a provider, add a `[platforms.<id>.providers.<name>]` table with one replacement per route, add a `[[filters]]` entry, regenerate, and add test cases. To add a backup only, add the provider table and name it in another provider's `fallbacks`. Existing filter and userscript file names must never change, because they are subscription and update URLs.
+Experimental providers go in [`config/experimental.toml`](config/experimental.toml) instead, with cases in `tests/test_experimental.py`; promoting one means moving its table and `[[filters]]` entry to `redirector.toml`. To add a provider, add a `[platforms.<id>.providers.<name>]` table with one replacement per route, add a `[[filters]]` entry, regenerate, and add test cases. To add a backup only, add the provider table and name it in another provider's `fallbacks`. Existing filter and userscript file names must never change, because they are subscription and update URLs.
 
 ## Credits
 

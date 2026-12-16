@@ -121,8 +121,27 @@ if (!Object.prototype.hasOwnProperty.call(LISTS, name)) return;
     };
     step();
   };
-  const leave = target => location.replace(target);
-  if (transform(location.href, () => false)) {
+  const LAST = 'reroute-web:last';
+  const LOOP_WINDOW = 15 * 1000;
+  const markLeaving = from => {
+    try {
+      sessionStorage.setItem(LAST, JSON.stringify({ from, at: Date.now() }));
+    } catch {
+    }
+  };
+  const cameBack = url => {
+    try {
+      const last = JSON.parse(sessionStorage.getItem(LAST));
+      return Boolean(last) && last.from === url && Date.now() - last.at < LOOP_WINDOW;
+    } catch {
+      return false;
+    }
+  };
+  const leave = target => {
+    markLeaving(location.href);
+    location.replace(target);
+  };
+  if (transform(location.href, () => false) && !cameBack(location.href)) {
     resolveTarget(location.href, leave, () => {});
     return;
   }
@@ -141,7 +160,10 @@ if (!Object.prototype.hasOwnProperty.call(LISTS, name)) return;
       }
       if (!transform(destination, () => false)) return;
       event.preventDefault();
-      resolveTarget(destination, target => location.assign(target), () => {
+      resolveTarget(destination, target => {
+        markLeaving(destination);
+        location.assign(target);
+      }, () => {
         keep = destination;
         location.assign(destination);
       });

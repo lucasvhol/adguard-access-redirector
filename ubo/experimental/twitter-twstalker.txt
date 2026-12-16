@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - twitter-twstalker (uBlock Origin)
+! Description: Redirects X / Twitter to TwStalker. Backups: XCancel, nitter.net.
+! Version: 1.4.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/reroute-web-experimental.resources.js in uBO's userResourcesLocation. See README.
+twitter.com,x.com##+js(reroute-web-experimental, twitter-twstalker)

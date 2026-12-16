@@ -29,7 +29,9 @@
 // Each rule carries its provider's replacement followed by the provider's fallbacks. Before leaving,
 // the script checks that the provider's home page answers (the visited URL is not sent). An
 // unreachable provider is skipped for a while and the next one is used. When every provider is
-// down, the original page is kept. Results are cached per site in localStorage.
+// down, the original page is kept. Results are cached per site in localStorage. A page that the
+// browser comes back to within a few seconds of being redirected away is kept, so a provider that
+// sends the user straight back (as Telegram does for non-channel previews) cannot cause a loop.
 (() => {
   'use strict';
   const RULES = [
@@ -175,10 +177,32 @@
     };
     step();
   };
+  // ------------------------------------------------------------ loop guard
+  // The last redirect is kept per tab and site in sessionStorage.
+  const LAST = 'reroute-web:last';
+  const LOOP_WINDOW = 15 * 1000;
+  const markLeaving = from => {
+    try {
+      sessionStorage.setItem(LAST, JSON.stringify({ from, at: Date.now() }));
+    } catch {
+      // No sessionStorage: no loop guard, as before.
+    }
+  };
+  const cameBack = url => {
+    try {
+      const last = JSON.parse(sessionStorage.getItem(LAST));
+      return Boolean(last) && last.from === url && Date.now() - last.at < LOOP_WINDOW;
+    } catch {
+      return false;
+    }
+  };
   // ------------------------------------------------------------ navigation
   // Page load: leave before the page renders.
-  const leave = target => location.replace(target);
-  if (transform(location.href, () => false)) {
+  const leave = target => {
+    markLeaving(location.href);
+    location.replace(target);
+  };
+  if (transform(location.href, () => false) && !cameBack(location.href)) {
     resolveTarget(location.href, leave, () => {});
     return;
   }
@@ -200,7 +224,10 @@
       }
       if (!transform(destination, () => false)) return;
       event.preventDefault();
-      resolveTarget(destination, target => location.assign(target), () => {
+      resolveTarget(destination, target => {
+        markLeaving(destination);
+        location.assign(target);
+      }, () => {
         keep = destination;
         location.assign(destination);
       });
