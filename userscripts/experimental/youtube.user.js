@@ -1,6 +1,7 @@
 // ==UserScript==
 // @name         Reroute Web (experimental) - youtube
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
+// @author       lucasvhol
 // @version      1.4.0
 // @description  Redirects YouTube to Invidious via Fastside. Backups: Piped via Fastside.
 // @homepageURL  https://github.com/lucasvhol/reroute-web

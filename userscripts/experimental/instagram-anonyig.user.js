@@ -1,6 +1,7 @@
 // ==UserScript==
 // @name         Reroute Web (experimental) - instagram-anonyig
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
+// @author       lucasvhol
 // @version      1.4.0
 // @description  Redirects Instagram to AnonyIG. Backups: Imginn.
 // @homepageURL  https://github.com/lucasvhol/reroute-web

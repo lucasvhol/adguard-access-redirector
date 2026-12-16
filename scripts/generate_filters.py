@@ -313,6 +313,7 @@ def render_userscript(filter_def: dict) -> str:
         f"// @name         {title(filter_def)}",
         # Kept from the old repository name: managers identify installed scripts by name and namespace.
         "// @namespace    https://github.com/lucasvhol/adguard-access-redirector",
+        "// @author       lucasvhol",
         f"// @version      {version(filter_def)}",
         f"// @description  Redirects {describe(filter_def['parts'])}.{describe_fallbacks(filter_def)}",
         f"// @homepageURL  {HOMEPAGE}",

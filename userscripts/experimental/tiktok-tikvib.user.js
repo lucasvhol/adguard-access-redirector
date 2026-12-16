@@ -1,6 +1,7 @@
 // ==UserScript==
 // @name         Reroute Web (experimental) - tiktok-tikvib
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
+// @author       lucasvhol
 // @version      1.4.0
 // @description  Redirects TikTok to TikVib. Backups: ExportTok.
 // @homepageURL  https://github.com/lucasvhol/reroute-web

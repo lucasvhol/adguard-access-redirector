@@ -1,6 +1,7 @@
 // ==UserScript==
 // @name         Reroute Web (experimental) - tumblr
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
+// @author       lucasvhol
 // @version      1.4.0
 // @description  Redirects Tumblr to PriviBlur via Fastside. Backups: PriviBlur (bloat.cat).
 // @homepageURL  https://github.com/lucasvhol/reroute-web

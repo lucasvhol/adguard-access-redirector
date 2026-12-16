@@ -1,6 +1,7 @@
 // ==UserScript==
 // @name         Reroute Web - tiktok-fastside
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
+// @author       lucasvhol
 // @version      1.3.0
 // @description  Redirects TikTok to ProxiTok via Fastside. Backups: ExportTok.
 // @homepageURL  https://github.com/lucasvhol/reroute-web

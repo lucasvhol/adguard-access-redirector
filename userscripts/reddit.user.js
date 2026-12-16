@@ -1,6 +1,7 @@
 // ==UserScript==
 // @name         Reroute Web - reddit
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
+// @author       lucasvhol
 // @version      1.3.0
 // @description  Redirects Reddit to Old Reddit.
 // @homepageURL  https://github.com/lucasvhol/reroute-web

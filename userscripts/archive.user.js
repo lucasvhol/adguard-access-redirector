@@ -1,6 +1,7 @@
 // ==UserScript==
 // @name         Reroute Web - archive
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
+// @author       lucasvhol
 // @version      1.3.0
 // @description  Redirects News articles to archive.today (.is). Backups: archive.today (.ph), archive.today (.li), archive.today (.md).
 // @homepageURL  https://github.com/lucasvhol/reroute-web

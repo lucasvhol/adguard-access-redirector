@@ -1,6 +1,7 @@
 // ==UserScript==
 // @name         Reroute Web (experimental) - tiktok-einzz
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
+// @author       lucasvhol
 // @version      1.4.0
 // @description  Redirects TikTok to EinzzTools. Backups: ExportTok.
 // @homepageURL  https://github.com/lucasvhol/reroute-web

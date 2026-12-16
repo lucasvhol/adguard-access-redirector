@@ -1,6 +1,7 @@
 // ==UserScript==
 // @name         Reroute Web (experimental) - facebook
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
+// @author       lucasvhol
 // @version      1.4.0
 // @description  Redirects Facebook to PeekVoya.
 // @homepageURL  https://github.com/lucasvhol/reroute-web

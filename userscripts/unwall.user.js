@@ -1,6 +1,7 @@
 // ==UserScript==
 // @name         Reroute Web - unwall
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
+// @author       lucasvhol
 // @version      1.3.0
 // @description  Redirects News articles to UnWall. Backups: SMRY, archive.today (.is), archive.today (.ph).
 // @homepageURL  https://github.com/lucasvhol/reroute-web

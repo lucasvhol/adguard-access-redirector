@@ -1,6 +1,7 @@
 // ==UserScript==
 // @name         Reroute Web - instagram
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
+// @author       lucasvhol
 // @version      1.3.0
 // @description  Redirects Instagram to Imginn. Backups: KittyGram via Fastside.
 // @homepageURL  https://github.com/lucasvhol/reroute-web

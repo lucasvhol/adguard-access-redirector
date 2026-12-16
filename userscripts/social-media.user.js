@@ -1,6 +1,7 @@
 // ==UserScript==
 // @name         Reroute Web - social-media
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
+// @author       lucasvhol
 // @version      1.3.0
 // @description  Redirects X / Twitter to Xitter; Instagram to Imginn; TikTok to ExportTok. Backups: XCancel, nitter.net, Nitter via Fastside, KittyGram via Fastside, ProxiTok via Fastside.
 // @homepageURL  https://github.com/lucasvhol/reroute-web
