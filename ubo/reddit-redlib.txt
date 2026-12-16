@@ -1,0 +1,8 @@
+! Title: Access Redirector - reddit-redlib (uBlock Origin)
+! Description: Redirects Reddit to Redlib via Fastside. Backups: Old Reddit.
+! Version: 1.3.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/access-redirector.resources.js in uBO's userResourcesLocation. See README.
+reddit.com##+js(access-redirector, reddit-redlib)

@@ -1,0 +1,8 @@
+! Title: Access Redirector - tiktok (uBlock Origin)
+! Description: Redirects TikTok to ExportTok. Backups: ProxiTok via Fastside.
+! Version: 1.3.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/access-redirector.resources.js in uBO's userResourcesLocation. See README.
+tiktok.com##+js(access-redirector, tiktok)

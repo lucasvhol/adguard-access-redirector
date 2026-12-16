@@ -11,7 +11,7 @@
 [![License: MIT](https://img.shields.io/github/license/lucasvhol/adguard-access-redirector?color=0ea5e9)](LICENSE)
 [![AdGuard filter](https://img.shields.io/badge/AdGuard-%24urltransform-68bc71)](https://adguard.com/kb/general/ad-filtering/create-own-filters/#urltransform-modifier)
 
-[Install](#quick-install) · [Userscripts](#userscripts) · [Fallbacks](#when-a-provider-goes-down) · [What is redirected](#what-is-redirected) · [Limitations](#known-limitations) · [Development](#development)
+[Install](#quick-install) · [Userscripts](#userscripts) · [uBlock Origin](#ublock-origin) · [Backups](#when-a-provider-goes-down) · [What is redirected](#what-is-redirected) · [Limitations](#known-limitations) · [Development](#development)
 
 </div>
 
@@ -19,7 +19,14 @@
 
 Access Redirector is a set of AdGuard filter lists built only from native `$urltransform` rules. When you open a post, profile or article, AdGuard rewrites the address before the request leaves the browser and you land on the alternative directly.
 
-Not on AdGuard? Every list is also published as a [userscript](#userscripts) for Tampermonkey and Violentmonkey, generated from the same rules.
+Not on AdGuard? Every list is also published, from the same rules, as a [userscript](#userscripts) for Tampermonkey and Violentmonkey and as a [uBlock Origin list](#ublock-origin). Both of those also have [automatic backups](#when-a-provider-goes-down): when a provider is offline they send you to the next one.
+
+| You use | Install | Backup when a provider is offline |
+|---|---|---|
+| AdGuard (apps or browser extension) | [AdGuard lists](#quick-install) | Switch to the fallback list by hand, or run the userscript in AdGuard instead |
+| Tampermonkey, Violentmonkey | [Userscripts](#userscripts) | ✅ Automatic |
+| uBlock Origin (Firefox) | [uBO lists](#ublock-origin) + one advanced setting | ✅ Automatic |
+| uBlock Origin Lite, Brave | [Userscripts](#userscripts) through Tampermonkey | ✅ Automatic |
 
 ## Quick install
 
@@ -105,17 +112,76 @@ https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/users
 
 How it differs from the AdGuard lists:
 
+- **Automatic backups.** Before leaving, the script checks that the provider answers and moves on to its [backups](#when-a-provider-goes-down) if it does not. The manager shows the backup hosts (`@connect`) on the install page, which the check needs.
 - **It runs after the request.** A userscript cannot rewrite a request, so the original site starts loading and is replaced at `document-start`, before it renders. You may see the original address for a moment.
 - **It also catches in-app navigation.** X, Instagram, TikTok and Reddit change pages without reloading. AdGuard only sees real page loads, but the userscript also redirects these, using the Navigation API, or `history.pushState` where that API is missing.
 - **Same rules, same exceptions.** Each script carries the exact patterns, replacements, reserved paths and `?new_reddit=true` escape hatch of its list, and the test suite runs every filter test case against the generated scripts.
 - **Opting out for one page.** Disable the script for that site in your manager.
 
+## uBlock Origin
+
+uBlock Origin cannot send a page to another site with a filter: its `$uritransform` only changes the path and query, and `$urlskip` only extracts an address already inside the URL. So the uBO lists use a small scriptlet, the same engine as the userscripts, which uBO loads from this repository once you point an advanced setting at it. Backups work the same way as in the userscripts.
+
+1. In the uBO dashboard, open **Settings**, tick **I am an advanced user**, and click the cogs next to it.
+2. Set `userResourcesLocation` to the URL below. If it already holds a URL, add this one after a space. Click **Apply changes**.
+
+   ```text
+   https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/access-redirector.resources.js
+   ```
+
+3. Open **Filter lists**, tick **Import** at the bottom, paste one list URL per platform, and click **Apply changes**. The same rule applies: **one list per platform**, and not together with the userscript.
+
+```text
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/twitter.txt
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/twitter-fastside.txt
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/instagram.txt
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/instagram-fastside.txt
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/tiktok.txt
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/tiktok-fastside.txt
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/reddit.txt
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/reddit-redlib.txt
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/social-media.txt
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/social-media-fastside.txt
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/archive.txt
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/archive-ph.txt
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/smry.txt
+https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/unwall.txt
+```
+
+| Blocker | Support |
+|---|---|
+| uBlock Origin (Firefox, and MV2 builds elsewhere) | ✅ |
+| uBlock Origin Lite (Chrome, Edge, Brave and other Manifest V3 browsers) | ❌ No custom scriptlets. Use the [userscripts](#userscripts) with Tampermonkey |
+| Brave Shields | ❌ Use the [userscripts](#userscripts) |
+
+If nothing happens, open **Filter lists**, click **Purge all caches**, then **Update now**, so uBO downloads the scriptlet file. Like the userscripts, the scriptlet runs once the page starts loading, so the original address may show for a moment.
+
 ## When a provider goes down
 
-AdGuard cannot test whether a website is up, so a single list cannot fail over on its own. This project gives you two ways out.
+Every provider has an ordered list of backups in [`config/redirector.toml`](config/redirector.toml).
+
+| Provider | Backups, in order |
+|---|---|
+| Xitter | XCancel, nitter.net, Nitter via Fastside |
+| Nitter via Fastside | XCancel, nitter.net, Xitter |
+| Imginn | KittyGram via Fastside |
+| KittyGram via Fastside | Imginn |
+| ExportTok | ProxiTok via Fastside (not for `@/video/ID` links, which ProxiTok cannot open) |
+| ProxiTok via Fastside | ExportTok |
+| Old Reddit | None, it is Reddit itself |
+| Redlib via Fastside | Old Reddit |
+| archive.today (.is) | archive.ph, archive.li, archive.md |
+| archive.today (.ph) | archive.is, archive.li, archive.md |
+| SMRY | UnWall, archive.is, archive.ph |
+| UnWall | SMRY, archive.is, archive.ph |
+
+**Userscripts and uBO lists switch on their own.** Before leaving the page, they send a `HEAD` request to the provider's home page (never the address you are opening). A provider that does not answer within 4 seconds, or answers with a server error or 429, is skipped and the next backup is tried. Results are remembered for each site in its `localStorage`: a working provider for 30 minutes, a failed one for 10, so most redirects need no check at all. If every provider is down you stay on the original page. Userscripts read the status code through the manager; the uBO scriptlet can only tell whether the server answered at all.
+
+**AdGuard lists cannot switch on their own.** `$urltransform` rewrites the request before it is sent and cannot test whether a site is up. You have three ways out:
 
 | Situation | What to do |
 |---|---|
+| You want automatic backups in AdGuard | Use the userscript instead of the list. AdGuard for Windows, Mac and Android can install it under **Extensions**, or use Tampermonkey next to the AdGuard browser extension. |
 | A main provider is slow or offline | Disable its list and enable the matching **fallback** list. Fastside routes you to a live instance. |
 | Fastside itself is unreachable | Switch back to the main list. Main lists never go through Fastside. |
 | archive.is does not open (DNS, ISP or Cloudflare resolver issue) | Use **archive-ph**. It is the same archive.today service on another domain. |
@@ -127,11 +193,11 @@ Sourced from [FMHY](https://fmhy.net/social-media-tools), [Fastside's service li
 
 | Platform | Wired in | Not wired in, and why |
 |---|---|---|
-| <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" width="16" height="16" alt=""> X | Xitter, Nitter via Fastside | Sotwe, TwStalker, Twitee and xTwitterViewer are closed scraper sites with no failover. Single Nitter instances come and go, which is exactly what Fastside covers. |
+| <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" width="16" height="16" alt=""> X | Xitter, Nitter via Fastside; XCancel and nitter.net as backups | Sotwe, TwStalker, Twitee and xTwitterViewer are closed scraper sites with no failover. Other single Nitter instances come and go, which is exactly what Fastside covers. |
 | <img src="https://www.google.com/s2/favicons?domain=instagram.com&sz=32" width="16" height="16" alt=""> Instagram | Imginn, KittyGram via Fastside | Dumpor and AnonyIG were not verified to mirror Instagram's paths. Proxigram has no live public instances. |
 | <img src="https://www.google.com/s2/favicons?domain=tiktok.com&sz=32" width="16" height="16" alt=""> TikTok | ExportTok, ProxiTok via Fastside | Urlebird URLs need a title slug that the TikTok URL does not contain. Tikvib was not verified. |
 | <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" width="16" height="16" alt=""> Reddit | Old Reddit, Redlib via Fastside | Photon and Eddrit run as single instances with no failover. |
-| 📰 Articles | archive.today (.is, .ph), SMRY, UnWall | Bypass Paywalls Clean is an extension, not a URL service. 12ft.io is gone. Wayback rarely has paywalled text. |
+| 📰 Articles | archive.today (.is, .ph; .li and .md as backups), SMRY, UnWall | Bypass Paywalls Clean is an extension, not a URL service. 12ft.io is gone. Wayback rarely has paywalled text. |
 
 ## What is redirected
 
@@ -154,13 +220,15 @@ To stay on new Reddit for one page, add `?new_reddit=true` to the address.
 | AdGuard for Windows, Mac, Android (CoreLibs 1.17+) | ✅ |
 | AdGuard Browser Extension 5.5+ (MV2 and MV3) | ✅ Rules stay RE2-compatible for MV3 |
 | AdGuard for iOS, Safari, AdGuard DNS, AdGuard Home | ❌ No `$urltransform` |
-| uBlock Origin, Brave, other blockers | ❌ `$urltransform` is AdGuard-only. Use the [userscripts](#userscripts) |
+| uBlock Origin (Firefox) | ✅ Through the [uBO lists](#ublock-origin) and their scriptlet |
+| uBlock Origin Lite, Brave, other blockers | ❌ Use the [userscripts](#userscripts) |
 | Tampermonkey, Violentmonkey (Firefox) | ✅ Through the [userscripts](#userscripts) |
 
 ## Known limitations
 
-- **Privacy.** Redirects send the page URL to the provider you chose. Fallback lists also send it to Fastside. Review their privacy practices before subscribing.
-- **No uptime detection.** A filter cannot see whether a provider is up. That is why every platform has a fallback list.
+- **Privacy.** Redirects send the page URL to the provider you chose. Fallback lists also send it to Fastside. The backup check in userscripts and uBO lists contacts each provider's home page without the URL, which still tells the provider your IP address. Review their privacy practices before subscribing.
+- **No uptime detection in AdGuard lists.** A `$urltransform` filter cannot see whether a provider is up. That is why every platform has a fallback list, and why the userscripts and uBO lists check providers themselves.
+- **Backup checks.** The first visit after the cache expires waits for the check, up to 4 seconds per offline provider. A provider that answers but shows its own error page (for example a Nitter instance that is rate-limited by X) counts as up.
 - **Instagram.** Imginn shows every post type under `/p/`, so reels open there too. Stories and highlights are not redirected.
 - **TikTok.** ProxiTok needs a username, so `tiktok.com/@/video/ID` links stay on TikTok in the fallback list.
 - **Articles.** Patterns are conservative per publisher and are not live-verified one by one. archive.today shows its newest snapshot, so a breaking story may not be archived yet. Only use content you are entitled to read.
@@ -197,27 +265,29 @@ Pause AdGuard protection for that site, or add `@@||example.com^$urltransform` t
 
 ## Development
 
-Everything, filter lists and userscripts, is generated from one file, [`config/redirector.toml`](config/redirector.toml). It holds the version, every platform's routes and reserved paths, every provider's replacement URLs and the list of published filters. Patterns are written with plain `/`; the generator adds AdGuard escaping.
+Everything, AdGuard lists, userscripts and uBO lists, is generated from one file, [`config/redirector.toml`](config/redirector.toml). It holds the version, every platform's routes and reserved paths, every provider's replacement URLs and backups, and the list of published filters. Patterns are written with plain `/`; the generator adds AdGuard escaping.
 
 ```bash
-uv run python scripts/generate_filters.py           # regenerate filters/*.txt and userscripts/*.user.js
-uv run python scripts/generate_filters.py --check   # fail if either is stale (CI)
-uv run pytest -q                                     # simulate every filter, and run every userscript in Node
+uv run python scripts/generate_filters.py           # regenerate filters/, userscripts/ and ubo/
+uv run python scripts/generate_filters.py --check   # fail if anything is stale (CI)
+uv run pytest -q                                     # simulate every filter, run every userscript and the uBO scriptlet in Node
 uv run ruff check .
 ```
 
 | Path | Purpose |
 |---|---|
 | `config/redirector.toml` | Version, routes, reserved paths, providers and filter definitions |
-| `scripts/generate_filters.py` | Builds `filters/*.txt` and `userscripts/*.user.js`, with `--check` for CI |
-| `scripts/userscript_engine.js` | Runtime shared by every userscript; the generator inserts each list's rules |
+| `scripts/generate_filters.py` | Builds `filters/`, `userscripts/` and `ubo/`, with `--check` for CI |
+| `scripts/redirect_engine.js` | Runtime shared by the userscripts and the uBO scriptlet: rules, backups and provider checks |
 | `tests/test_rules.py` | Parses the generated lists and simulates AdGuard matching, exceptions and redirect loops |
-| `tests/test_userscripts.py` | Runs the generated userscripts in Node against the same cases (needs Node.js) |
+| `tests/test_userscripts.py` | Runs the generated userscripts in Node against the same cases and the backup scenarios (needs Node.js) |
+| `tests/test_ubo.py` | Parses the scriptlet like uBO does and runs it in Node against the same cases |
 | `filters/` | Generated subscriptions (committed, never edit by hand) |
 | `userscripts/` | Generated userscripts (committed, never edit by hand) |
+| `ubo/` | Generated uBO lists and the scriptlet resource file (committed, never edit by hand) |
 | `assets/` | Project icon |
 
-To add a provider, add a `[platforms.<id>.providers.<name>]` table with one replacement per route, add a `[[filters]]` entry, regenerate, and add test cases. Existing filter and userscript file names must never change, because they are subscription and update URLs.
+To add a provider, add a `[platforms.<id>.providers.<name>]` table with one replacement per route, add a `[[filters]]` entry, regenerate, and add test cases. To add a backup only, add the provider table and name it in another provider's `fallbacks`. Existing filter and userscript file names must never change, because they are subscription and update URLs.
 
 ## Credits
 

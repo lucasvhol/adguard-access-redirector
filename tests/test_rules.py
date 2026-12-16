@@ -86,7 +86,7 @@ def test_generated_files_are_current():
     assert main(["--check"]) == 0
 
 
-@pytest.mark.parametrize("path", sorted(p for p in outputs() if p.suffix == ".txt"), ids=lambda p: p.name)
+@pytest.mark.parametrize("path", sorted(p for p in outputs() if p.parent.name == "filters"), ids=lambda p: p.name)
 def test_header(path):
     text = outputs()[path]
     assert text.startswith(f"! Title: Access Redirector - {path.stem}\n")

@@ -1,6 +1,6 @@
 ! Title: Access Redirector - tiktok
 ! Description: Redirects TikTok to ExportTok.
-! Version: 1.2.0
+! Version: 1.3.0
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/adguard-access-redirector
 ! License: MIT

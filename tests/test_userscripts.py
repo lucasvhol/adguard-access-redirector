@@ -62,7 +62,15 @@ def test_userscript_header(name):
     assert re.search(r"// @downloadURL .*/userscripts/" + re.escape(name) + r"\.user\.js\n", header)
     assert "// @run-at       document-start\n" in header
     assert "// @noframes\n" in header
-    assert header.count("@grant") == 1 and "// @grant        none\n" in header
+    grants = re.findall(r"// @grant        (\S+)\n", header)
+    connects = re.findall(r"// @connect      (\S+)\n", header)
+    if "Backups:" in header:
+        # Failover reads providers' status codes through the manager's cross-origin request API.
+        assert grants == ["GM.xmlHttpRequest", "GM_xmlhttpRequest"]
+        assert connects and all("/" not in host for host in connects)
+        assert set(connects) >= set(re.findall(r'"https://([^/"]+)/', text))
+    else:
+        assert grants == ["none"] and not connects
     assert re.search(r"// @match        \*://\*\.[^/]+/\*\n", header)
 
 
@@ -83,3 +91,70 @@ process.stdout.write(JSON.stringify({ target, prevented }));
 """
     completed = subprocess.run([NODE, "-e", runner, script], capture_output=True, text=True, check=True)
     assert json.loads(completed.stdout) == {"target": "https://xitter.cf/nasa/status/123", "prevented": True}
+
+
+# Runs a userscript once with a fake GM.xmlHttpRequest. `down` maps origins to the status they
+# answer with (0 = network error); every other origin answers 200. Prints the final location.
+FAILOVER_RUNNER = r"""
+const vm = require('node:vm');
+const [script, url, downJson, storedJson] = process.argv.slice(1);
+const down = JSON.parse(downJson);
+const store = new Map(storedJson ? [['access-redirector:health', storedJson]] : []);
+const probed = [];
+let target = url;
+const GM = {
+  xmlHttpRequest: ({ url: probeUrl, onload, onerror }) => {
+    const origin = new URL(probeUrl).origin;
+    probed.push(probeUrl);
+    setTimeout(() => (down[origin] === 0 ? onerror() : onload({ status: down[origin] ?? 200 })), 1);
+  },
+};
+const location = { href: url, replace: next => { target = next; }, assign: next => { target = next; } };
+const localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+vm.runInNewContext(script, { location, history: {}, window: { addEventListener() {} }, GM, localStorage,
+  setTimeout, clearTimeout, JSON, Date });
+setTimeout(() => process.stdout.write(JSON.stringify({ target, probed, store: store.get('access-redirector:health') ?? null })), 50);
+"""
+
+
+def run_failover(name: str, url: str, down: dict[str, int], stored: dict | None = None) -> dict:
+    script = (USERSCRIPTS / f"{name}.user.js").read_text()
+    completed = subprocess.run(
+        [NODE, "-e", FAILOVER_RUNNER, script, url, json.dumps(down), json.dumps(stored) if stored else ""],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return json.loads(completed.stdout)
+
+
+def test_failover_uses_first_provider_that_answers():
+    result = run_failover("twitter", "https://x.com/nasa/status/1", {"https://xitter.cf": 0, "https://xcancel.com": 503})
+    assert result["target"] == "https://nitter.net/nasa/status/1"
+    # Only provider home pages are probed, never the visited URL.
+    assert result["probed"] == ["https://xitter.cf/", "https://xcancel.com/", "https://nitter.net/"]
+
+
+def test_failover_keeps_original_page_when_every_provider_is_down():
+    down = {"https://xitter.cf": 0, "https://xcancel.com": 0, "https://nitter.net": 429, "https://fastsi.de": 502}
+    assert run_failover("twitter", "https://x.com/nasa", down)["target"] == "https://x.com/nasa"
+
+
+def test_failover_cache_skips_known_states():
+    import time
+
+    now = int(time.time() * 1000)
+    stored = {"https://xitter.cf": {"up": False, "at": now}, "https://xcancel.com": {"up": True, "at": now}}
+    result = run_failover("twitter", "https://x.com/nasa", {}, stored)
+    assert result == {**result, "target": "https://xcancel.com/nasa", "probed": []}
+    # Stale entries are probed again.
+    stale = {origin: {**entry, "at": now - 24 * 3600 * 1000} for origin, entry in stored.items()}
+    assert run_failover("twitter", "https://x.com/nasa", {}, stale)["target"] == "https://xitter.cf/nasa"
+
+
+def test_fallback_skips_providers_that_cannot_serve_the_route():
+    # ProxiTok needs a username, so @/video/ID links have no backup and go to ExportTok unprobed.
+    result = run_failover("tiktok", "https://www.tiktok.com/@/video/123", {"https://exporttok.com": 0})
+    assert result == {**result, "target": "https://exporttok.com/tiktok/viewer/@/123", "probed": []}
+    result = run_failover("tiktok", "https://www.tiktok.com/@a/video/123", {"https://exporttok.com": 0})
+    assert result["target"] == "https://fastsi.de/proxitok/@a/video/123"

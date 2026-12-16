@@ -1,0 +1,8 @@
+! Title: Access Redirector - unwall (uBlock Origin)
+! Description: Redirects News articles to UnWall. Backups: SMRY, archive.today (.is), archive.today (.ph).
+! Version: 1.3.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/adguard-access-redirector
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/adguard-access-redirector/main/ubo/access-redirector.resources.js in uBO's userResourcesLocation. See README.
+folha.uol.com.br,oglobo.globo.com,valor.globo.com,nytimes.com,bloomberg.com,ft.com,economist.com,wired.com,theatlantic.com,scientificamerican.com,hbr.org,washingtonpost.com,telegraph.co.uk,fortune.com##+js(access-redirector, unwall)
