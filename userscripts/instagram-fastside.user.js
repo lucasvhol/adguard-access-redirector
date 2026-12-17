@@ -2,7 +2,7 @@
 // @name         Reroute Web - instagram-fastside
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
 // @author       lucasvhol
-// @version      1.3.0
+// @version      1.4.0
 // @description  Redirects Instagram to KittyGram via Fastside. Backups: Imginn.
 // @homepageURL  https://github.com/lucasvhol/reroute-web
 // @supportURL   https://github.com/lucasvhol/reroute-web/issues

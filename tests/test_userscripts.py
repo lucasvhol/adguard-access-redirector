@@ -66,7 +66,9 @@ def test_userscript_header(name):
     connects = re.findall(r"// @connect      (\S+)\n", header)
     if "Backups:" in header:
         # Failover reads providers' status codes through the manager's cross-origin request API.
-        assert grants == ["GM.xmlHttpRequest", "GM_xmlhttpRequest"]
+        assert grants[:2] == ["GM.xmlHttpRequest", "GM_xmlhttpRequest"]
+        # Only the all-in-one script stores experimental toggles and shows them in the manager's menu.
+        assert grants[2:] == (["GM_getValue", "GM_setValue", "GM_registerMenuCommand"] if name == "all-in-one" else [])
         assert connects and all("/" not in host for host in connects)
         assert set(connects) >= set(re.findall(r'"https://([^/"]+)/', text))
     else:

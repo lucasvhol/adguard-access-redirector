@@ -20,7 +20,7 @@
 # (@@||host/segment^$urltransform=...) for that route only. `reserved_patterns`
 # become regex exception rules for that route only.
 
-version = "1.3.0"
+version = "1.4.0"
 
 # --------------------------------------------------------------------------- X
 [platforms.twitter]
@@ -388,3 +388,13 @@ parts = [["articles", "smry"]]
 [[filters]]
 name = "unwall"
 parts = [["articles", "unwall"]]
+
+# Every stable platform with its primary provider, for a single install. Pair it with nothing else.
+# Its userscript also carries every single-provider experimental list as a menu toggle, off by default.
+[[filters]]
+name = "all-in-one"
+experimental_toggles = true
+parts = [
+    ["twitter", "xitter"], ["instagram", "imginn"], ["tiktok", "exporttok"],
+    ["reddit", "old"], ["articles", "archive"],
+]
