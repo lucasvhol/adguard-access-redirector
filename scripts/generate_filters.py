@@ -350,6 +350,20 @@ def describe_fallbacks(filter_def: dict) -> str:
     return f" Backups: {', '.join(dict.fromkeys(names))}." if names else ""
 
 
+def menu_match_patterns(filter_def: dict) -> list[str]:
+    """Source hosts plus every provider host, so the toggle menu is also reachable after a redirect.
+
+    On a provider's page no rule selects the URL, so the script only registers its menu there.
+    """
+    covered = script_hosts(filter_def)
+    extra = [
+        host.removeprefix("www.")
+        for host in provider_hosts(filter_def)
+        if not any(host == c or host.endswith(f".{c}") for c in covered)
+    ]
+    return [*match_patterns(filter_def), *(f"*://*.{host}/*" for host in dict.fromkeys(extra))]
+
+
 def match_patterns(filter_def: dict) -> list[str]:
     # "*." in a match pattern also matches the bare domain.
     return [f"*://*.{host}/*" for host in script_hosts(filter_def)]
@@ -375,6 +389,7 @@ def render_userscript(filter_def: dict) -> str:
     if toggles:
         grants = [g for g in grants if g != "none"] + ["GM_getValue", "GM_setValue", "GM_registerMenuCommand"]
     extra = " Experimental viewers can be enabled from the userscript menu." if toggles else ""
+    patterns = menu_match_patterns(every) if toggles else match_patterns(every)
     header = [
         "// ==UserScript==",
         f"// @name         {title(filter_def)}",
@@ -393,7 +408,7 @@ def render_userscript(filter_def: dict) -> str:
         "// @noframes",
         *[f"// @grant        {grant}" for grant in grants],
         "// @inject-into  auto",
-        *[f"// @match        {pattern}" for pattern in match_patterns(every)],
+        *[f"// @match        {pattern}" for pattern in patterns],
         *[f"// @connect      {host}" for host in connects],
         "// ==/UserScript==",
         "",

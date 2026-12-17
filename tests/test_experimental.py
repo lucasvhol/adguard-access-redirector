@@ -457,3 +457,23 @@ def test_menu_enables_after_warning_and_keeps_one_provider_per_platform():
     assert sorted(accepted["stored"]) == ["twitter-sotwe", "youtube"] and accepted["reloaded"]
     [disabled] = run_all_in_one([(["youtube"], "https://x.com/home")], click=TOGGLE_IDS.index("youtube"), confirmed=False)
     assert disabled["stored"] == [] and disabled["reloaded"]
+
+
+@needs_node
+def test_menu_is_reachable_on_provider_pages_after_a_redirect():
+    """After a redirect the user lands on a provider, so the menu must be there and nothing may redirect."""
+    from scripts.generate_filters import load_config as stable_config
+    from scripts.generate_filters import menu_match_patterns, provider_hosts, with_toggles
+
+    every = with_toggles(next(f for f in stable_config()["filters"] if f["name"] == "all-in-one"))
+    header = ALL_IN_ONE.read_text().split("// ==/UserScript==")[0]
+    matches = re.findall(r"// @match        (\S+)\n", header)
+    assert matches == menu_match_patterns(every) and len(matches) == len(set(matches))
+    hosts = provider_hosts(every)
+    for host in hosts:
+        assert any(re.fullmatch(p.replace(".", r"\.").replace("*://*\\.", r"https://([^/]+\.)?").replace("/*", "/.*"), f"https://{host}/x") for p in matches), host
+    urls = [f"https://{host}/nasa/status/1" for host in hosts]
+    for enabled in ([], TOGGLE_IDS):
+        results = run_all_in_one([(enabled, url) for url in urls])
+        assert [r["target"] for r in results] == urls
+        assert all(len(r["menu"]) == len(TOGGLE_IDS) for r in results)
