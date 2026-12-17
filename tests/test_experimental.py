@@ -20,6 +20,7 @@ from scripts.generate_filters import (
     UBO_EXPERIMENTAL_RESOURCES,
     USERSCRIPTS,
     all_filters,
+    experimental_toggles,
     handoff_code,
     handoff_providers,
     is_experimental,
@@ -364,3 +365,95 @@ def test_one_line_drops_whole_line_comments_only():
 def test_pyproject_tracks_stable_version_only():
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
     assert pyproject["project"]["version"] == load_config()["version"]
+
+
+# ------------------------------------------------- all-in-one userscript toggles
+
+TOGGLE_RUNNER = r"""
+const vm = require('node:vm');
+const fs = require('node:fs');
+const { script, cases, click, confirmed } = JSON.parse(fs.readFileSync(0, 'utf8'));
+const results = cases.map(([enabled, url]) => {
+  let target = url;
+  let stored = enabled;
+  let reloaded = false;
+  const menu = [];
+  const location = { href: url, replace: next => { target = next; }, assign: next => { target = next; },
+    reload: () => { reloaded = true; } };
+  vm.runInNewContext(script, {
+    location, history: {}, window: { addEventListener() {} },
+    GM_getValue: (key, fallback) => (key === 'experimental' ? stored : fallback),
+    GM_setValue: (key, value) => { stored = value; },
+    GM_registerMenuCommand: (label, fn) => menu.push([label, fn]),
+    confirm: () => confirmed,
+  });
+  if (click !== null) menu[click][1]();
+  return { target, stored, reloaded, menu: menu.map(([label]) => label) };
+});
+process.stdout.write(JSON.stringify(results));
+"""
+
+ALL_IN_ONE = USERSCRIPTS / "all-in-one.user.js"
+TOGGLE_IDS = [t["id"] for t in experimental_toggles()]
+
+
+def run_all_in_one(cases: list[tuple[list[str], str]], click: int | None = None, confirmed: bool = True) -> list[dict]:
+    payload = {"script": ALL_IN_ONE.read_text(), "cases": cases, "click": click, "confirmed": confirmed}
+    completed = subprocess.run([NODE, "-e", TOGGLE_RUNNER], input=json.dumps(payload), capture_output=True, text=True, check=True)
+    return json.loads(completed.stdout)
+
+
+def test_toggles_cover_every_single_provider_experimental_list():
+    singles = [f["name"] for f in EXPERIMENTAL if len(f["parts"]) == 1]
+    assert singles == TOGGLE_IDS and "new-platforms" not in TOGGLE_IDS
+    header = ALL_IN_ONE.read_text().split("// ==/UserScript==")[0]
+    for filter_def in EXPERIMENTAL:
+        for host in script_hosts(filter_def):
+            assert f"// @match        *://*.{host}/*\n" in header
+    for grant in ("GM_getValue", "GM_setValue", "GM_registerMenuCommand"):
+        assert f"// @grant        {grant}\n" in header
+    assert re.search(r"// @version      \d+\.\d+\.\d+\.\d+\n", header)
+
+
+@needs_node
+def test_toggled_all_in_one_matches_experimental_lists():
+    cases = [(n, s, t) for n, s, t in CASES + SCRIPT_CASES if n in TOGGLE_IDS]
+    results = run_all_in_one([([n], s) for n, s, _ in cases])
+    assert [r["target"] for r in results] == [t for *_, t in cases]
+
+
+@needs_node
+def test_experimental_toggles_are_off_by_default():
+    urls = ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://bsky.app/profile/nasa.bsky.social", "https://t.me/durov"]
+    assert [r["target"] for r in run_all_in_one([([], url) for url in urls])] == urls
+
+
+@needs_node
+def test_experimental_provider_replaces_stable_provider_of_its_platform():
+    results = run_all_in_one([
+        (["twitter-sotwe"], "https://x.com/nasa"),
+        (["twitter-sotwe"], "https://www.instagram.com/nasa/"),
+        # Only the first enabled provider of a platform is used.
+        (["twitter-twstalker", "twitter-sotwe"], "https://x.com/nasa"),
+        (["unknown-toggle"], "https://x.com/nasa"),
+    ])
+    assert [r["target"] for r in results] == [
+        "https://www.sotwe.com/nasa",
+        "https://imginn.com/nasa/",
+        "https://twstalker.com/nasa",
+        "https://xitter.cf/nasa",
+    ]
+
+
+@needs_node
+def test_menu_enables_after_warning_and_keeps_one_provider_per_platform():
+    sotwe = TOGGLE_IDS.index("twitter-sotwe")
+    [declined] = run_all_in_one([(["twitter-twstalker"], "https://x.com/home")], click=sotwe, confirmed=False)
+    assert declined["stored"] == ["twitter-twstalker"] and not declined["reloaded"]
+    assert len(declined["menu"]) == len(TOGGLE_IDS)
+    assert declined["menu"][TOGGLE_IDS.index("twitter-twstalker")].startswith("\u2611 Experimental: ")
+    assert declined["menu"][sotwe].startswith("\u2610 Experimental: ")
+    [accepted] = run_all_in_one([(["twitter-twstalker", "youtube"], "https://x.com/home")], click=sotwe)
+    assert sorted(accepted["stored"]) == ["twitter-sotwe", "youtube"] and accepted["reloaded"]
+    [disabled] = run_all_in_one([(["youtube"], "https://x.com/home")], click=TOGGLE_IDS.index("youtube"), confirmed=False)
+    assert disabled["stored"] == [] and disabled["reloaded"]

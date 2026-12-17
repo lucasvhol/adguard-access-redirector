@@ -35,6 +35,7 @@ UBO_EXPERIMENTAL_RESOURCES = UBO / EXPERIMENTAL_DIR / "reroute-web-experimental.
 UBO_EXPERIMENTAL_SCRIPTLET = "reroute-web-experimental.js"
 ENGINE = ROOT / "scripts" / "redirect_engine.js"
 HANDOFF = ROOT / "scripts" / "handoff.js"
+TOGGLES = ROOT / "scripts" / "toggles.js"
 HOMEPAGE = "https://github.com/lucasvhol/reroute-web"
 RAW = "https://raw.githubusercontent.com/lucasvhol/reroute-web/main"
 
@@ -244,17 +245,78 @@ def filter_rules(filter_def: dict) -> list[Rule]:
     return sorted(rules, key=lambda rule: next(rule.lines()))
 
 
+def script_rule(rule: Rule) -> dict:
+    """A rule as plain JS regex sources with its ordered replacement candidates."""
+    return {
+        "select": selector_regex(rule.selector),
+        "except": [selector_regex(e) for e in rule.exceptions],
+        "pattern": rule.pattern,
+        "replace": [rule.replacement, *rule.fallbacks],
+    }
+
+
 def script_rules(filter_def: dict) -> list[dict]:
-    """The filter's rules as plain JS regex sources, each with its ordered replacement candidates."""
-    return [
-        {
-            "select": selector_regex(rule.selector),
-            "except": [selector_regex(e) for e in rule.exceptions],
-            "pattern": rule.pattern,
-            "replace": [rule.replacement, *rule.fallbacks],
+    return [script_rule(rule) for rule in filter_rules(filter_def)]
+
+
+# ------------------------------------------------------- experimental toggles
+
+
+def has_toggles(filter_def: dict) -> bool:
+    """`experimental_toggles = true` adds every experimental provider to a stable userscript, off by default."""
+    return bool(filter_def.get("experimental_toggles"))
+
+
+def experimental_toggles() -> list[dict]:
+    """One toggle per single-provider experimental list, in config order."""
+    stable = load_config()["platforms"]
+    toggles = []
+    for filter_def in all_filters():
+        if not is_experimental(filter_def) or len(filter_def["parts"]) != 1:
+            continue
+        (platform_id, provider_id), = filter_def["parts"]
+        toggle = {
+            "id": filter_def["name"],
+            "label": f"{platforms()[platform_id]['title']} to {provider(platform_id, provider_id)['name']}",
+            "platform": platform_id,
+            "group": f"{platform_id}:{provider_id}",
         }
-        for rule in filter_rules(filter_def)
-    ]
+        if platform_id in stable:
+            toggle["replaces"] = platforms()[platform_id]["title"]
+        toggles.append(toggle)
+    return toggles
+
+
+def with_toggles(filter_def: dict) -> dict:
+    """The filter with every toggleable part added, for hosts, @connect and search box handoff."""
+    if not has_toggles(filter_def):
+        return filter_def
+    extra = [[t["platform"], t["group"].split(":")[1]] for t in experimental_toggles()]
+    return {**filter_def, "parts": [*filter_def["parts"], *extra]}
+
+
+def toggle_rules_code(filter_def: dict) -> str:
+    """JS expression for the engine's rule list: every candidate rule, filtered by the enabled toggles."""
+    parts = with_toggles(filter_def)["parts"]
+    tagged = [(rule, f"{p}:{v}") for p, v in parts for rule in build_rules(p, v)]
+    tagged.sort(key=lambda item: next(item[0].lines()))
+    rules = [{**script_rule(rule), "group": group} for rule, group in tagged]
+    stable = [f"{p}:{v}" for p, v in filter_def["parts"]]
+    code = TOGGLES.read_text(encoding="utf-8").rstrip("\n")
+    for marker, value in (("RULES", rules), ("STABLE", stable), ("TOGGLES", experimental_toggles())):
+        code = code.replace(f"/*{marker}*/[]", json.dumps(value, indent=1, ensure_ascii=False))
+    return code
+
+
+def userscript_version(filter_def: dict) -> str:
+    """Stable version, plus the experimental version as a fourth number when experimental rules are bundled.
+
+    Script managers compare versions number by number, so a change to either config is an update.
+    """
+    if not has_toggles(filter_def):
+        return version(filter_def)
+    major, minor, patch = (int(n) for n in load_experimental()["version"].split("."))
+    return f"{version(filter_def)}.{major * 10000 + minor * 100 + patch}"
 
 
 def provider_hosts(filter_def: dict) -> list[str]:
@@ -302,20 +364,25 @@ def script_code(rules: str, handoff: dict[str, dict]) -> str:
 def render_userscript(filter_def: dict) -> str:
     name = filter_def["name"]
     url = f"{RAW}/userscripts/{subdir(filter_def)}{name}.user.js"
-    if has_fallbacks(filter_def):
+    toggles = has_toggles(filter_def)
+    every = with_toggles(filter_def)
+    if has_fallbacks(every):
         # The cross-origin request API reads a provider's status code despite the page's CSP.
         grants = ["GM.xmlHttpRequest", "GM_xmlhttpRequest"]
-        connects = provider_hosts(filter_def)
+        connects = provider_hosts(every)
     else:
         grants, connects = ["none"], []
+    if toggles:
+        grants = [g for g in grants if g != "none"] + ["GM_getValue", "GM_setValue", "GM_registerMenuCommand"]
+    extra = " Experimental viewers can be enabled from the userscript menu." if toggles else ""
     header = [
         "// ==UserScript==",
         f"// @name         {title(filter_def)}",
         # Kept from the old repository name: managers identify installed scripts by name and namespace.
         "// @namespace    https://github.com/lucasvhol/adguard-access-redirector",
         "// @author       lucasvhol",
-        f"// @version      {version(filter_def)}",
-        f"// @description  Redirects {describe(filter_def['parts'])}.{describe_fallbacks(filter_def)}",
+        f"// @version      {userscript_version(filter_def)}",
+        f"// @description  Redirects {describe(filter_def['parts'])}.{describe_fallbacks(filter_def)}{extra}",
         f"// @homepageURL  {HOMEPAGE}",
         f"// @supportURL   {HOMEPAGE}/issues",
         f"// @updateURL    {url}",
@@ -326,14 +393,19 @@ def render_userscript(filter_def: dict) -> str:
         "// @noframes",
         *[f"// @grant        {grant}" for grant in grants],
         "// @inject-into  auto",
-        *[f"// @match        {pattern}" for pattern in match_patterns(filter_def)],
+        *[f"// @match        {pattern}" for pattern in match_patterns(every)],
         *[f"// @connect      {host}" for host in connects],
         "// ==/UserScript==",
         "",
-        f"// Generated by scripts/generate_filters.py from {config_name(filter_def)} ({name}). Do not edit.",
+        f"// Generated by scripts/generate_filters.py from {config_name(filter_def)} ({name})"
+        + (f" and {EXPERIMENTAL.relative_to(ROOT).as_posix()}" if toggles else "")
+        + ". Do not edit.",
     ]
-    rules = json.dumps(script_rules(filter_def), indent=1, ensure_ascii=False)
-    return "\n".join(header) + "\n" + script_code(rules, handoff_providers(filter_def))
+    if toggles:
+        rules = toggle_rules_code(filter_def)
+    else:
+        rules = json.dumps(script_rules(filter_def), indent=1, ensure_ascii=False)
+    return "\n".join(header) + "\n" + script_code(rules, handoff_providers(every))
 
 
 def config_name(filter_def: dict) -> str:

@@ -390,8 +390,10 @@ name = "unwall"
 parts = [["articles", "unwall"]]
 
 # Every stable platform with its primary provider, for a single install. Pair it with nothing else.
+# Its userscript also carries every single-provider experimental list as a menu toggle, off by default.
 [[filters]]
 name = "all-in-one"
+experimental_toggles = true
 parts = [
     ["twitter", "xitter"], ["instagram", "imginn"], ["tiktok", "exporttok"],
     ["reddit", "old"], ["articles", "archive"],
