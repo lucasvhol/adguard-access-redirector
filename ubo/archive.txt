@@ -1,6 +1,6 @@
 ! Title: Reroute Web - archive (uBlock Origin)
 ! Description: Redirects News articles to archive.today (.is). Backups: archive.today (.ph), archive.today (.li), archive.today (.md).
-! Version: 1.3.0
+! Version: 1.4.0
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT

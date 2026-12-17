@@ -36,7 +36,7 @@ Reroute Web automatically opens supported public posts, profiles, videos and art
 
 ## Get started
 
-Choose **one installation method** for each platform.
+Choose **one installation method** for each platform. For a single install that covers every stable platform, use the [all-in-one](#stable-catalog) subscription.
 
 | Method | Recommended for | Automatic backups | Redirect timing |
 | :--- | :--- | :---: | :--- |
@@ -48,7 +48,7 @@ Choose **one installation method** for each platform.
 ² uBlock Origin checks reachability, not reliable HTTP status codes.
 
 > [!IMPORTANT]
-> Do not install overlapping subscriptions. For example, choose either the individual X / Twitter list or the social bundle containing X, not both. Never enable stable and experimental redirects for the same platform simultaneously. Use one article reader at a time.
+> Do not install overlapping subscriptions. For example, choose either the individual X / Twitter list, the social bundle or the all-in-one list, not several. Never enable stable and experimental redirects for the same platform simultaneously. Use one article reader at a time.
 
 ### AdGuard
 
@@ -108,8 +108,11 @@ The stable channel is the default choice. It contains established routing config
 | Articles | archive.today (.ph) | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Farchive-ph.txt&title=Reroute%20Web%20-%20archive-ph) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/archive-ph.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/archive-ph.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/archive-ph.txt) |
 | Articles | SMRY | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fsmry.txt&title=Reroute%20Web%20-%20smry) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/smry.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/smry.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/smry.txt) |
 | Articles | UnWall | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Funwall.txt&title=Reroute%20Web%20-%20unwall) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/unwall.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/unwall.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/unwall.txt) |
+| **All-in-one** | Xitter + Imginn + ExportTok + Old Reddit + archive.today (.is) | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Freroute-web%2Fmain%2Ffilters%2Fall-in-one.txt&title=Reroute%20Web%20-%20all-in-one) · [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/filters/all-in-one.txt) | [Install](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/all-in-one.user.js) | [Raw](https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/all-in-one.txt) |
 
 **Social bundles** cover X / Twitter, Instagram and TikTok only. Reddit and article readers are separate. The Fastside bundles use Fastside for all three social networks.
+
+**All-in-one** bundles every stable platform with its primary provider (and the same automatic backups as the individual lists): X / Twitter, Instagram, TikTok, Reddit and news articles. It replaces every other stable subscription, so install it alone.
 
 **Article readers:** archive.is and archive.ph are mirrors of the same archive.today service; SMRY and UnWall offer reader-style views. Availability depends on the publisher and the reader. Only access content you are entitled to read.
 

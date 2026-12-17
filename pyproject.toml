@@ -1,6 +1,6 @@
 [project]
 name = "reroute-web"
-version = "1.3.0"
+version = "1.4.0"
 description = "Open social media and articles in alternative frontends and readers, as AdGuard lists, userscripts and uBlock Origin lists"
 requires-python = ">=3.11"
 

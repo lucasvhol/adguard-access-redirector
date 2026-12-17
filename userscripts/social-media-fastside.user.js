@@ -2,7 +2,7 @@
 // @name         Reroute Web - social-media-fastside
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
 // @author       lucasvhol
-// @version      1.3.0
+// @version      1.4.0
 // @description  Redirects X / Twitter to Nitter via Fastside; Instagram to KittyGram via Fastside; TikTok to ProxiTok via Fastside. Backups: XCancel, nitter.net, Xitter, Imginn, ExportTok.
 // @homepageURL  https://github.com/lucasvhol/reroute-web
 // @supportURL   https://github.com/lucasvhol/reroute-web/issues

@@ -113,6 +113,7 @@ def test_combined_filters_mirror_individual_lists():
     for combined, members in {
         "social-media": ("twitter", "instagram", "tiktok"),
         "social-media-fastside": ("twitter-fastside", "instagram-fastside", "tiktok-fastside"),
+        "all-in-one": ("twitter", "instagram", "tiktok", "reddit", "archive"),
     }.items():
         rules, exceptions = parse(combined)
         assert rules == sorted(r for m in members for r in parse(m)[0])
@@ -378,6 +379,14 @@ CASES = [
     ("archive-ph", "https://www.ft.com/content/12345678-1234-1234-1234-123456789abc", "https://archive.ph/timegate/https://www.ft.com/content/12345678-1234-1234-1234-123456789abc"),
     ("archive-ph", "https://www.wired.com/story/example/?id=1", "https://www.wired.com/story/example/?id=1"),
     ("archive-ph", "https://www.wired.com/", "https://www.wired.com/"),
+    # All-in-one: every stable platform with its primary provider
+    ("all-in-one", "https://x.com/nasa/status/123?s=20", "https://xitter.cf/nasa/status/123"),
+    ("all-in-one", "https://www.instagram.com/p/ABC/", "https://imginn.com/p/ABC/"),
+    ("all-in-one", "https://www.tiktok.com/@test", "https://exporttok.com/tiktok/account/test"),
+    ("all-in-one", "https://www.reddit.com/r/python/", "https://old.reddit.com/r/python/"),
+    ("all-in-one", "https://www.nytimes.com/2026/12/11/example.html", "https://archive.is/timegate/https://www.nytimes.com/2026/12/11/example.html"),
+    ("all-in-one", "https://x.com/login", "https://x.com/login"),
+    ("all-in-one", "https://www.reddit.com/login/", "https://www.reddit.com/login/"),
 ]
 
 
