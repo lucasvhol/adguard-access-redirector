@@ -301,7 +301,10 @@ def toggle_rules_code(filter_def: dict) -> str:
     tagged = [(rule, f"{p}:{v}") for p, v in parts for rule in build_rules(p, v)]
     tagged.sort(key=lambda item: next(item[0].lines()))
     rules = [{**script_rule(rule), "group": group} for rule, group in tagged]
-    stable = [f"{p}:{v}" for p, v in filter_def["parts"]]
+    stable = [
+        {"group": f"{p}:{v}", "label": f"{platforms()[p]['title']} to {provider(p, v)['name']}"}
+        for p, v in filter_def["parts"]
+    ]
     code = TOGGLES.read_text(encoding="utf-8").rstrip("\n")
     for marker, value in (("RULES", rules), ("STABLE", stable), ("TOGGLES", experimental_toggles())):
         code = code.replace(f"/*{marker}*/[]", json.dumps(value, indent=1, ensure_ascii=False))

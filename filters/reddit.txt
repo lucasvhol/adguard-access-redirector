@@ -1,6 +1,6 @@
 ! Title: Reroute Web - reddit
 ! Description: Redirects Reddit to Old Reddit.
-! Version: 1.4.0
+! Version: 1.4.1
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT

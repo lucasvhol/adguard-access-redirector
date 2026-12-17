@@ -2,7 +2,7 @@
 // @name         Reroute Web - all-in-one
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
 // @author       lucasvhol
-// @version      1.4.0.10400
+// @version      1.4.1.10401
 // @description  Redirects X / Twitter to Xitter; Instagram to Imginn; TikTok to ExportTok; Reddit to Old Reddit; News articles to archive.today (.is). Backups: XCancel, nitter.net, Nitter via Fastside, KittyGram via Fastside, ProxiTok via Fastside, archive.today (.ph), archive.today (.li), archive.today (.md). Experimental viewers can be enabled from the userscript menu.
 // @homepageURL  https://github.com/lucasvhol/reroute-web
 // @supportURL   https://github.com/lucasvhol/reroute-web/issues
@@ -125,13 +125,15 @@
 // down, the original page is kept. Results are cached per site in localStorage. A page that the
 // browser comes back to within a few seconds of being redirected away is kept, so a provider that
 // sends the user straight back (as Telegram does for non-channel previews) cannot cause a loop.
+// A page opened from one of its own providers (its referrer) is kept for the same reason.
 (() => {
   'use strict';
   const RULES = (() => {
   // Experimental toggles of the all-in-one userscript. Every rule carries its "platform:provider"
   // group. Stable groups are on; an experimental provider, once enabled from the userscript
   // manager's menu, replaces the stable provider of its platform or adds a new platform.
-  // Choices are kept in the manager's storage, so they apply on every site.
+  // Each stable platform can also be switched off, for example when another extension or script
+  // prefers the original site. Choices are kept in the manager's storage, so they apply on every site.
   const RULES = [
  {
   "select": "^https?://((www|new|np|m|amp|i|sh)\\.)?reddit\\.com/(.*)$",
@@ -1856,11 +1858,26 @@
  }
 ];
   const STABLE = [
- "twitter:xitter",
- "instagram:imginn",
- "tiktok:exporttok",
- "reddit:old",
- "articles:archive"
+ {
+  "group": "twitter:xitter",
+  "label": "X / Twitter to Xitter"
+ },
+ {
+  "group": "instagram:imginn",
+  "label": "Instagram to Imginn"
+ },
+ {
+  "group": "tiktok:exporttok",
+  "label": "TikTok to ExportTok"
+ },
+ {
+  "group": "reddit:old",
+  "label": "Reddit to Old Reddit"
+ },
+ {
+  "group": "articles:archive",
+  "label": "News articles to archive.today (.is)"
+ }
 ];
   const TOGGLES = [
  {
@@ -1956,24 +1973,39 @@
  }
 ];
   const KEY = 'experimental';
-  const stored = (() => {
+  const OFF = 'disabled';
+  const read = key => {
     try {
-      const value = typeof GM_getValue === 'function' ? GM_getValue(KEY, []) : [];
+      const value = typeof GM_getValue === 'function' ? GM_getValue(key, []) : [];
       return Array.isArray(value) ? value : [];
     } catch {
       return [];
     }
-  })();
+  };
+  const stored = read(KEY);
+  const disabled = new Set(read(OFF));
   // One experimental provider per platform: the first enabled one in menu order wins.
   const active = TOGGLES.filter((toggle, index) => stored.includes(toggle.id)
     && !TOGGLES.slice(0, index).some(other => other.platform === toggle.platform && stored.includes(other.id)));
   const platformOf = group => group.split(':')[0];
   const groups = new Set([
-    ...STABLE.filter(group => !active.some(toggle => toggle.platform === platformOf(group))),
+    ...STABLE.map(stable => stable.group).filter(group => !disabled.has(platformOf(group))
+      && !active.some(toggle => toggle.platform === platformOf(group))),
     ...active.map(toggle => toggle.group),
   ]);
   const register = typeof GM_registerMenuCommand === 'function' ? GM_registerMenuCommand : null;
   if (register && typeof GM_setValue === 'function') {
+    for (const stable of STABLE) {
+      const platform = platformOf(stable.group);
+      const on = !disabled.has(platform);
+      register(`${on ? '\u2611' : '\u2610'} ${stable.label}`, () => {
+        const next = new Set(disabled);
+        if (on) next.add(platform);
+        else next.delete(platform);
+        GM_setValue(OFF, [...next]);
+        location.reload();
+      });
+    }
     const enabled = new Set(active.map(toggle => toggle.id));
     for (const toggle of TOGGLES) {
       const on = enabled.has(toggle.id);
@@ -2140,13 +2172,22 @@
       return false;
     }
   };
+  // A page opened from one of its own providers is kept: a "view original" link on the provider,
+  // or a provider or another extension sending the user back, would otherwise loop. The loop guard
+  // above cannot see this when the way back lands on another host or comes after its time window.
+  const fromProvider = url => {
+    const referrer = originOf(typeof document !== 'undefined' ? document.referrer : '');
+    return Boolean(referrer) && RULES.some(rule => rule.select.test(url)
+      && !rule.except.some(exception => exception.test(url))
+      && rule.replace.some(candidate => originOf(candidate) === referrer));
+  };
   // ------------------------------------------------------------ navigation
   // Page load: leave before the page renders.
   const leave = target => {
     markLeaving(location.href);
     location.replace(target);
   };
-  if (transform(location.href, () => false) && !cameBack(location.href)) {
+  if (transform(location.href, () => false) && !cameBack(location.href) && !fromProvider(location.href)) {
     resolveTarget(location.href, leave, () => {});
     return;
   }

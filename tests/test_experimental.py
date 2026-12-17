@@ -372,33 +372,41 @@ def test_pyproject_tracks_stable_version_only():
 TOGGLE_RUNNER = r"""
 const vm = require('node:vm');
 const fs = require('node:fs');
-const { script, cases, click, confirmed } = JSON.parse(fs.readFileSync(0, 'utf8'));
-const results = cases.map(([enabled, url]) => {
+const { script, cases, click, confirmed, referrer } = JSON.parse(fs.readFileSync(0, 'utf8'));
+const results = cases.map(([enabled, url, off = []]) => {
   let target = url;
   let stored = enabled;
+  let disabled = off;
   let reloaded = false;
   const menu = [];
   const location = { href: url, replace: next => { target = next; }, assign: next => { target = next; },
     reload: () => { reloaded = true; } };
   vm.runInNewContext(script, {
-    location, history: {}, window: { addEventListener() {} },
-    GM_getValue: (key, fallback) => (key === 'experimental' ? stored : fallback),
-    GM_setValue: (key, value) => { stored = value; },
+    location, history: {}, window: { addEventListener() {} }, document: { referrer, addEventListener() {} },
+    GM_getValue: (key, fallback) => ({ experimental: stored, disabled }[key] ?? fallback),
+    GM_setValue: (key, value) => { if (key === 'disabled') disabled = value; else stored = value; },
     GM_registerMenuCommand: (label, fn) => menu.push([label, fn]),
     confirm: () => confirmed,
   });
   if (click !== null) menu[click][1]();
-  return { target, stored, reloaded, menu: menu.map(([label]) => label) };
+  return { target, stored, disabled, reloaded, menu: menu.map(([label]) => label) };
 });
 process.stdout.write(JSON.stringify(results));
 """
 
 ALL_IN_ONE = USERSCRIPTS / "all-in-one.user.js"
 TOGGLE_IDS = [t["id"] for t in experimental_toggles()]
+STABLE_PLATFORMS = [p for p, _ in next(f for f in load_config()["filters"] if f["name"] == "all-in-one")["parts"]]
+MENU = len(STABLE_PLATFORMS) + len(TOGGLE_IDS)
 
 
-def run_all_in_one(cases: list[tuple[list[str], str]], click: int | None = None, confirmed: bool = True) -> list[dict]:
-    payload = {"script": ALL_IN_ONE.read_text(), "cases": cases, "click": click, "confirmed": confirmed}
+def toggle_item(name: str) -> int:
+    return len(STABLE_PLATFORMS) + TOGGLE_IDS.index(name)
+
+
+def run_all_in_one(cases: list[tuple], click: int | None = None, confirmed: bool = True, referrer: str = "") -> list[dict]:
+    """`click` is an index into the menu: stable platforms first, then experimental toggles."""
+    payload = {"script": ALL_IN_ONE.read_text(), "cases": cases, "click": click, "confirmed": confirmed, "referrer": referrer}
     completed = subprocess.run([NODE, "-e", TOGGLE_RUNNER], input=json.dumps(payload), capture_output=True, text=True, check=True)
     return json.loads(completed.stdout)
 
@@ -447,15 +455,15 @@ def test_experimental_provider_replaces_stable_provider_of_its_platform():
 
 @needs_node
 def test_menu_enables_after_warning_and_keeps_one_provider_per_platform():
-    sotwe = TOGGLE_IDS.index("twitter-sotwe")
+    sotwe = toggle_item("twitter-sotwe")
     [declined] = run_all_in_one([(["twitter-twstalker"], "https://x.com/home")], click=sotwe, confirmed=False)
     assert declined["stored"] == ["twitter-twstalker"] and not declined["reloaded"]
-    assert len(declined["menu"]) == len(TOGGLE_IDS)
-    assert declined["menu"][TOGGLE_IDS.index("twitter-twstalker")].startswith("\u2611 Experimental: ")
+    assert len(declined["menu"]) == MENU
+    assert declined["menu"][toggle_item("twitter-twstalker")].startswith("\u2611 Experimental: ")
     assert declined["menu"][sotwe].startswith("\u2610 Experimental: ")
     [accepted] = run_all_in_one([(["twitter-twstalker", "youtube"], "https://x.com/home")], click=sotwe)
     assert sorted(accepted["stored"]) == ["twitter-sotwe", "youtube"] and accepted["reloaded"]
-    [disabled] = run_all_in_one([(["youtube"], "https://x.com/home")], click=TOGGLE_IDS.index("youtube"), confirmed=False)
+    [disabled] = run_all_in_one([(["youtube"], "https://x.com/home")], click=toggle_item("youtube"), confirmed=False)
     assert disabled["stored"] == [] and disabled["reloaded"]
 
 
@@ -476,4 +484,35 @@ def test_menu_is_reachable_on_provider_pages_after_a_redirect():
     for enabled in ([], TOGGLE_IDS):
         results = run_all_in_one([(enabled, url) for url in urls])
         assert [r["target"] for r in results] == urls
-        assert all(len(r["menu"]) == len(TOGGLE_IDS) for r in results)
+        assert all(len(r["menu"]) == MENU for r in results)
+
+
+@needs_node
+def test_stable_platforms_can_be_switched_off_from_the_menu():
+    reddit = STABLE_PLATFORMS.index("reddit")
+    results = run_all_in_one([
+        ([], "https://www.reddit.com/r/python/", ["reddit"]),
+        ([], "https://x.com/nasa", ["tiktok"]),
+        # An experimental viewer still works for a platform whose stable provider is off.
+        (["twitter-sotwe"], "https://x.com/nasa", ["twitter"]),
+    ])
+    assert [r["target"] for r in results] == ["https://www.reddit.com/r/python/", "https://xitter.cf/nasa", "https://www.sotwe.com/nasa"]
+    assert results[0]["menu"][reddit] == "\u2610 Reddit to Old Reddit"
+    assert results[1]["menu"][reddit] == "\u2611 Reddit to Old Reddit"
+    # Switching off needs no warning; switching back on clears it.
+    [off] = run_all_in_one([([], "https://x.com/home")], click=reddit, confirmed=False)
+    assert off["disabled"] == ["reddit"] and off["reloaded"]
+    [on] = run_all_in_one([([], "https://x.com/home", ["reddit", "tiktok"])], click=reddit, confirmed=False)
+    assert on["disabled"] == ["tiktok"] and on["reloaded"]
+
+
+@needs_node
+def test_page_opened_from_its_provider_is_kept():
+    """Another script on Old Reddit sending the user back to new Reddit must not loop."""
+    url = "https://reddit.com/r/python/comments/abc/title/"
+    [kept] = run_all_in_one([([], url)], referrer="https://old.reddit.com/r/python/comments/abc/title/")
+    assert kept["target"] == url
+    # A referrer from an unrelated site, or from another platform's provider, still redirects.
+    for referrer in ("https://www.google.com/", "https://xitter.cf/nasa"):
+        [moved] = run_all_in_one([([], url)], referrer=referrer)
+        assert moved["target"] == "https://old.reddit.com/r/python/comments/abc/title/"

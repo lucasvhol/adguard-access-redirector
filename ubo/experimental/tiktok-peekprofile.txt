@@ -1,6 +1,6 @@
 ! Title: Reroute Web (experimental) - tiktok-peekprofile (uBlock Origin)
 ! Description: Redirects TikTok to PeekProfile. Backups: ExportTok.
-! Version: 1.4.0
+! Version: 1.4.1
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT
