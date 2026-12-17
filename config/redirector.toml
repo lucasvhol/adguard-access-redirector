@@ -20,7 +20,7 @@
 # (@@||host/segment^$urltransform=...) for that route only. `reserved_patterns`
 # become regex exception rules for that route only.
 
-version = "1.4.0"
+version = "1.4.1"
 
 # --------------------------------------------------------------------------- X
 [platforms.twitter]

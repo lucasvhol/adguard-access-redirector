@@ -2,7 +2,7 @@
 // @name         Reroute Web - social-media-fastside
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
 // @author       lucasvhol
-// @version      1.4.0
+// @version      1.4.1
 // @description  Redirects X / Twitter to Nitter via Fastside; Instagram to KittyGram via Fastside; TikTok to ProxiTok via Fastside. Backups: XCancel, nitter.net, Xitter, Imginn, ExportTok.
 // @homepageURL  https://github.com/lucasvhol/reroute-web
 // @supportURL   https://github.com/lucasvhol/reroute-web/issues
@@ -40,6 +40,7 @@
 // down, the original page is kept. Results are cached per site in localStorage. A page that the
 // browser comes back to within a few seconds of being redirected away is kept, so a provider that
 // sends the user straight back (as Telegram does for non-channel previews) cannot cause a loop.
+// A page opened from one of its own providers (its referrer) is kept for the same reason.
 (() => {
   'use strict';
   const RULES = [
@@ -368,13 +369,22 @@
       return false;
     }
   };
+  // A page opened from one of its own providers is kept: a "view original" link on the provider,
+  // or a provider or another extension sending the user back, would otherwise loop. The loop guard
+  // above cannot see this when the way back lands on another host or comes after its time window.
+  const fromProvider = url => {
+    const referrer = originOf(typeof document !== 'undefined' ? document.referrer : '');
+    return Boolean(referrer) && RULES.some(rule => rule.select.test(url)
+      && !rule.except.some(exception => exception.test(url))
+      && rule.replace.some(candidate => originOf(candidate) === referrer));
+  };
   // ------------------------------------------------------------ navigation
   // Page load: leave before the page renders.
   const leave = target => {
     markLeaving(location.href);
     location.replace(target);
   };
-  if (transform(location.href, () => false) && !cameBack(location.href)) {
+  if (transform(location.href, () => false) && !cameBack(location.href) && !fromProvider(location.href)) {
     resolveTarget(location.href, leave, () => {});
     return;
   }

@@ -1,6 +1,6 @@
 ! Title: Reroute Web - twitter-fastside (uBlock Origin)
 ! Description: Redirects X / Twitter to Nitter via Fastside. Backups: XCancel, nitter.net, Xitter.
-! Version: 1.4.0
+! Version: 1.4.1
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT

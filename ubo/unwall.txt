@@ -1,6 +1,6 @@
 ! Title: Reroute Web - unwall (uBlock Origin)
 ! Description: Redirects News articles to UnWall. Backups: SMRY, archive.today (.is), archive.today (.ph).
-! Version: 1.4.0
+! Version: 1.4.1
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT

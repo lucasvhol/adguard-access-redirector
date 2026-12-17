@@ -1,6 +1,6 @@
 ! Title: Reroute Web - smry (uBlock Origin)
 ! Description: Redirects News articles to SMRY. Backups: UnWall, archive.today (.is), archive.today (.ph).
-! Version: 1.4.0
+! Version: 1.4.1
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT

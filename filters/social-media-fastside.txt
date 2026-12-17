@@ -1,6 +1,6 @@
 ! Title: Reroute Web - social-media-fastside
 ! Description: Redirects X / Twitter to Nitter via Fastside; Instagram to KittyGram via Fastside; TikTok to ProxiTok via Fastside.
-! Version: 1.4.0
+! Version: 1.4.1
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT
