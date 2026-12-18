@@ -1,6 +1,6 @@
 ! Title: Reroute Web (experimental) - tiktok-tikvib (uBlock Origin)
 ! Description: Redirects TikTok to TikVib. Backups: ExportTok.
-! Version: 1.4.1
+! Version: 1.5.0
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT

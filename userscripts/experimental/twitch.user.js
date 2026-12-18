@@ -2,7 +2,7 @@
 // @name         Reroute Web (experimental) - twitch
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
 // @author       lucasvhol
-// @version      1.4.1
+// @version      1.5.0
 // @description  Redirects Twitch to SafeTwitch via Fastside. Backups: Twineo (drgns.space).
 // @homepageURL  https://github.com/lucasvhol/reroute-web
 // @supportURL   https://github.com/lucasvhol/reroute-web/issues

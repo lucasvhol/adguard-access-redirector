@@ -1,6 +1,6 @@
 ! Title: Reroute Web (experimental) - twitch (uBlock Origin)
 ! Description: Redirects Twitch to SafeTwitch via Fastside. Backups: Twineo (drgns.space).
-! Version: 1.4.1
+! Version: 1.5.0
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT
