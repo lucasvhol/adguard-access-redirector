@@ -2,8 +2,8 @@
 // @name         Reroute Web - all-in-one
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
 // @author       lucasvhol
-// @version      1.4.1.10401
-// @description  Redirects X / Twitter to Xitter; Instagram to Imginn; TikTok to ExportTok; Reddit to Old Reddit; News articles to archive.today (.is). Backups: XCancel, nitter.net, Nitter via Fastside, KittyGram via Fastside, ProxiTok via Fastside, archive.today (.ph), archive.today (.li), archive.today (.md). Experimental viewers can be enabled from the userscript menu.
+// @version      1.5.0.10401
+// @description  Redirects X / Twitter to Xitter; Instagram to Imginn; TikTok to ExportTok; Reddit to Old Reddit; News articles to archive.today (.is). Backups: XCancel, nitter.net, Nitter via Fastside, KittyGram via Fastside, ProxiTok via Fastside, archive.today (.ph), archive.today (.li), archive.today (.md). Choose providers and experimental viewers in Reroute Web settings (userscript menu).
 // @homepageURL  https://github.com/lucasvhol/reroute-web
 // @supportURL   https://github.com/lucasvhol/reroute-web/issues
 // @updateURL    https://raw.githubusercontent.com/lucasvhol/reroute-web/main/userscripts/all-in-one.user.js
@@ -129,11 +129,15 @@
 (() => {
   'use strict';
   const RULES = (() => {
-  // Experimental toggles of the all-in-one userscript. Every rule carries its "platform:provider"
-  // group. Stable groups are on; an experimental provider, once enabled from the userscript
-  // manager's menu, replaces the stable provider of its platform or adds a new platform.
-  // Each stable platform can also be switched off, for example when another extension or script
-  // prefers the original site. Choices are kept in the manager's storage, so they apply on every site.
+  // Settings of the all-in-one userscript. Every rule carries its "platform:provider" group, and each
+  // platform redirects to at most one group: its stable provider (on by default), an experimental
+  // viewer (off by default, enabled after a warning) or nothing. One userscript menu entry opens a
+  // small in-page panel with one drop-down per platform. Choices are kept in the manager's storage,
+  // so they apply on every site after the page reloads.
+  //
+  // Storage keys are unchanged from the earlier per-option menu, so existing choices carry over:
+  //   "experimental"  ids of enabled experimental viewers (the first one of a platform wins)
+  //   "disabled"      ids of stable platforms switched off
   const RULES = [
  {
   "select": "^https?://((www|new|np|m|amp|i|sh)\\.)?reddit\\.com/(.*)$",
@@ -1857,119 +1861,173 @@
   "group": "articles:archive"
  }
 ];
-  const STABLE = [
+  const PLATFORMS = [
  {
-  "group": "twitter:xitter",
-  "label": "X / Twitter to Xitter"
+  "id": "twitter",
+  "title": "X / Twitter",
+  "stable": {
+   "group": "twitter:xitter",
+   "name": "Xitter"
+  },
+  "experimental": [
+   {
+    "id": "twitter-twstalker",
+    "group": "twitter:twstalker",
+    "name": "TwStalker"
+   },
+   {
+    "id": "twitter-sotwe",
+    "group": "twitter:sotwe",
+    "name": "Sotwe"
+   }
+  ]
  },
  {
-  "group": "instagram:imginn",
-  "label": "Instagram to Imginn"
+  "id": "instagram",
+  "title": "Instagram",
+  "stable": {
+   "group": "instagram:imginn",
+   "name": "Imginn"
+  },
+  "experimental": [
+   {
+    "id": "instagram-dumpor",
+    "group": "instagram:dumpor",
+    "name": "Dumpor"
+   },
+   {
+    "id": "instagram-anonyig",
+    "group": "instagram:anonyig",
+    "name": "AnonyIG"
+   }
+  ]
  },
  {
-  "group": "tiktok:exporttok",
-  "label": "TikTok to ExportTok"
+  "id": "tiktok",
+  "title": "TikTok",
+  "stable": {
+   "group": "tiktok:exporttok",
+   "name": "ExportTok"
+  },
+  "experimental": [
+   {
+    "id": "tiktok-einzz",
+    "group": "tiktok:einzz",
+    "name": "EinzzTools"
+   },
+   {
+    "id": "tiktok-tikvib",
+    "group": "tiktok:tikvib",
+    "name": "TikVib"
+   },
+   {
+    "id": "tiktok-peekprofile",
+    "group": "tiktok:peekprofile",
+    "name": "PeekProfile"
+   }
+  ]
  },
  {
-  "group": "reddit:old",
-  "label": "Reddit to Old Reddit"
+  "id": "reddit",
+  "title": "Reddit",
+  "stable": {
+   "group": "reddit:old",
+   "name": "Old Reddit"
+  },
+  "experimental": []
  },
  {
-  "group": "articles:archive",
-  "label": "News articles to archive.today (.is)"
- }
-];
-  const TOGGLES = [
- {
-  "id": "twitter-twstalker",
-  "label": "X / Twitter to TwStalker",
-  "platform": "twitter",
-  "group": "twitter:twstalker",
-  "replaces": "X / Twitter"
- },
- {
-  "id": "twitter-sotwe",
-  "label": "X / Twitter to Sotwe",
-  "platform": "twitter",
-  "group": "twitter:sotwe",
-  "replaces": "X / Twitter"
- },
- {
-  "id": "instagram-dumpor",
-  "label": "Instagram to Dumpor",
-  "platform": "instagram",
-  "group": "instagram:dumpor",
-  "replaces": "Instagram"
- },
- {
-  "id": "instagram-anonyig",
-  "label": "Instagram to AnonyIG",
-  "platform": "instagram",
-  "group": "instagram:anonyig",
-  "replaces": "Instagram"
- },
- {
-  "id": "tiktok-einzz",
-  "label": "TikTok to EinzzTools",
-  "platform": "tiktok",
-  "group": "tiktok:einzz",
-  "replaces": "TikTok"
- },
- {
-  "id": "tiktok-tikvib",
-  "label": "TikTok to TikVib",
-  "platform": "tiktok",
-  "group": "tiktok:tikvib",
-  "replaces": "TikTok"
- },
- {
-  "id": "tiktok-peekprofile",
-  "label": "TikTok to PeekProfile",
-  "platform": "tiktok",
-  "group": "tiktok:peekprofile",
-  "replaces": "TikTok"
+  "id": "articles",
+  "title": "News articles",
+  "stable": {
+   "group": "articles:archive",
+   "name": "archive.today (.is)"
+  },
+  "experimental": []
  },
  {
   "id": "facebook",
-  "label": "Facebook to PeekVoya",
-  "platform": "facebook",
-  "group": "facebook:peekvoya"
+  "title": "Facebook",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "facebook",
+    "group": "facebook:peekvoya",
+    "name": "PeekVoya"
+   }
+  ]
  },
  {
   "id": "pinterest",
-  "label": "Pinterest to Pinless",
-  "platform": "pinterest",
-  "group": "pinterest:pinless"
+  "title": "Pinterest",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "pinterest",
+    "group": "pinterest:pinless",
+    "name": "Pinless"
+   }
+  ]
  },
  {
   "id": "tumblr",
-  "label": "Tumblr to PriviBlur via Fastside",
-  "platform": "tumblr",
-  "group": "tumblr:fastside"
+  "title": "Tumblr",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "tumblr",
+    "group": "tumblr:fastside",
+    "name": "PriviBlur via Fastside"
+   }
+  ]
  },
  {
   "id": "youtube",
-  "label": "YouTube to Invidious via Fastside",
-  "platform": "youtube",
-  "group": "youtube:fastside"
+  "title": "YouTube",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "youtube",
+    "group": "youtube:fastside",
+    "name": "Invidious via Fastside"
+   }
+  ]
  },
  {
   "id": "twitch",
-  "label": "Twitch to SafeTwitch via Fastside",
-  "platform": "twitch",
-  "group": "twitch:fastside"
+  "title": "Twitch",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "twitch",
+    "group": "twitch:fastside",
+    "name": "SafeTwitch via Fastside"
+   }
+  ]
  },
  {
   "id": "bluesky",
-  "label": "Bluesky to WitchSky",
-  "platform": "bluesky",
-  "group": "bluesky:witchsky"
+  "title": "Bluesky",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "bluesky",
+    "group": "bluesky:witchsky",
+    "name": "WitchSky"
+   }
+  ]
  },
  {
   "id": "telegram",
-  "label": "Telegram to Telegram web preview",
-  "platform": "telegram",
-  "group": "telegram:preview"
+  "title": "Telegram",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "telegram",
+    "group": "telegram:preview",
+    "name": "Telegram web preview"
+   }
+  ]
  }
 ];
   const KEY = 'experimental';
@@ -1982,51 +2040,161 @@
       return [];
     }
   };
+  const viewers = platform => platform.experimental.map(viewer => viewer.group);
+  // The group a platform redirects to, or '' when it is off.
+  const choiceOf = (platform, enabled, off) => {
+    const viewer = platform.experimental.find(candidate => enabled.includes(candidate.id));
+    if (viewer) return viewer.group;
+    return platform.stable && !off.has(platform.id) ? platform.stable.group : '';
+  };
+  const defaultOf = platform => (platform.stable ? platform.stable.group : '');
   const stored = read(KEY);
   const disabled = new Set(read(OFF));
-  // One experimental provider per platform: the first enabled one in menu order wins.
-  const active = TOGGLES.filter((toggle, index) => stored.includes(toggle.id)
-    && !TOGGLES.slice(0, index).some(other => other.platform === toggle.platform && stored.includes(other.id)));
-  const platformOf = group => group.split(':')[0];
-  const groups = new Set([
-    ...STABLE.map(stable => stable.group).filter(group => !disabled.has(platformOf(group))
-      && !active.some(toggle => toggle.platform === platformOf(group))),
-    ...active.map(toggle => toggle.group),
-  ]);
-  const register = typeof GM_registerMenuCommand === 'function' ? GM_registerMenuCommand : null;
-  if (register && typeof GM_setValue === 'function') {
-    for (const stable of STABLE) {
-      const platform = platformOf(stable.group);
-      const on = !disabled.has(platform);
-      register(`${on ? '\u2611' : '\u2610'} ${stable.label}`, () => {
-        const next = new Set(disabled);
-        if (on) next.add(platform);
-        else next.delete(platform);
-        GM_setValue(OFF, [...next]);
-        location.reload();
-      });
+  const choices = new Map(PLATFORMS.map(platform => [platform.id, choiceOf(platform, stored, disabled)]));
+  const groups = new Set(choices.values());
+
+  const save = picked => {
+    const experimental = [];
+    const off = [];
+    for (const platform of PLATFORMS) {
+      const group = picked.get(platform.id) ?? choices.get(platform.id);
+      const viewer = platform.experimental.find(candidate => candidate.group === group);
+      if (viewer) experimental.push(viewer.id);
+      else if (platform.stable && group === '') off.push(platform.id);
     }
-    const enabled = new Set(active.map(toggle => toggle.id));
-    for (const toggle of TOGGLES) {
-      const on = enabled.has(toggle.id);
-      register(`${on ? '\u2611' : '\u2610'} Experimental: ${toggle.label}`, () => {
-        const next = new Set(enabled);
-        if (on) {
-          next.delete(toggle.id);
-        } else {
-          const warning = `Enable the experimental ${toggle.label} redirect?\n\n`
-            + 'Experimental viewers may be closed-source, run on a single instance or fill in a search box '
-            + 'for you. Their URL patterns are not all verified in a live browser, and they can break or '
-            + 'disappear without notice.'
-            + (toggle.replaces ? `\n\nIt replaces the stable ${toggle.replaces} redirect.` : '');
-          if (!confirm(warning)) return;
-          for (const other of TOGGLES) if (other.platform === toggle.platform) next.delete(other.id);
-          next.add(toggle.id);
+    GM_setValue(KEY, experimental);
+    GM_setValue(OFF, off);
+    location.reload();
+  };
+
+  const warning = (platform, viewer) => `Enable the experimental ${platform.title} to ${viewer.name} redirect?\n\n`
+    + 'Experimental viewers may be closed-source, run on a single instance or fill in a search box '
+    + 'for you. Their URL patterns are not all verified in a live browser, and they can break or '
+    + 'disappear without notice.'
+    + (platform.stable ? `\n\nIt replaces the stable ${platform.stable.name} redirect.` : '');
+
+  const CSS = `
+    :host { all: initial; }
+    .backdrop { position: fixed; inset: 0; z-index: 2147483647; background: rgba(0, 0, 0, .35);
+      display: flex; align-items: flex-start; justify-content: flex-end; padding: 16px; box-sizing: border-box;
+      font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color-scheme: light dark; }
+    .panel { --bg: #fff; --fg: #1f2328; --muted: #656d76; --line: #d0d7de; --accent: #0969da; --warn: #9a6700;
+      background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 10px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, .3); width: 370px; max-width: 100%; max-height: calc(100vh - 32px);
+      display: flex; flex-direction: column; overflow: hidden; }
+    @media (prefers-color-scheme: dark) {
+      .panel { --bg: #1c2128; --fg: #e6edf3; --muted: #9198a1; --line: #3d444d; --accent: #4493f8; --warn: #d29922; }
+    }
+    header, footer { display: flex; align-items: center; gap: 8px; padding: 10px 14px; }
+    header { border-bottom: 1px solid var(--line); }
+    header strong { flex: 1; font-size: 14px; }
+    footer { border-top: 1px solid var(--line); justify-content: flex-end; }
+    footer .reset { margin-right: auto; }
+    .body { overflow-y: auto; padding: 6px 14px 10px; }
+    h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+      margin: 10px 0 4px; }
+    label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+    select { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+      padding: 3px 6px; width: 200px; }
+    select.experimental { border-color: var(--warn); }
+    p { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+    button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 6px;
+      padding: 4px 10px; cursor: pointer; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.close, button.reset { border: 0; padding: 2px 6px; color: var(--muted); }
+    button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  `;
+
+  // Built with DOM calls only: pages such as X and YouTube enforce Trusted Types, which reject innerHTML.
+  const h = (tag, props = {}, ...children) => {
+    const element = document.createElement(tag);
+    for (const [name, value] of Object.entries(props)) {
+      if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+      else if (name === 'role' || name.startsWith('aria-')) element.setAttribute(name, value);
+      else element[name] = value;
+    }
+    element.append(...children);
+    return element;
+  };
+
+  const style = root => {
+    // A constructed stylesheet is not blocked by a page's style-src CSP; a <style> element is the fallback.
+    try {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(CSS);
+      root.adoptedStyleSheets = [sheet];
+    } catch {
+      root.append(h('style', { textContent: CSS }));
+    }
+  };
+
+  let host = null;
+  const close = () => {
+    if (host) host.remove();
+    host = null;
+  };
+
+  const open = () => {
+    if (host) return;
+    const picked = new Map(choices);
+    const selects = [];
+    const row = platform => {
+      const select = h('select', { name: platform.id, title: `${platform.title} redirect` },
+        h('option', { value: '', textContent: 'Off' }),
+        ...(platform.stable ? [h('option', { value: platform.stable.group, textContent: platform.stable.name })] : []),
+        ...platform.experimental.map(viewer => h('option', { value: viewer.group, textContent: `${viewer.name} \u26a0` })));
+      const show = () => {
+        select.value = picked.get(platform.id);
+        select.className = viewers(platform).includes(select.value) ? 'experimental' : '';
+      };
+      select.addEventListener('change', () => {
+        const viewer = platform.experimental.find(candidate => candidate.group === select.value);
+        if (!viewer || select.value === picked.get(platform.id) || confirm(warning(platform, viewer))) {
+          picked.set(platform.id, select.value);
         }
-        GM_setValue(KEY, [...next]);
-        location.reload();
+        show();
       });
-    }
+      selects.push([platform, show, select]);
+      show();
+      return h('label', {}, h('span', { textContent: platform.title }), select);
+    };
+    const stable = PLATFORMS.filter(platform => platform.stable);
+    const extra = PLATFORMS.filter(platform => !platform.stable);
+    const panel = h('section', { className: 'panel', role: 'dialog', 'aria-label': 'Reroute Web settings' },
+      h('header', {},
+        h('strong', { textContent: 'Reroute Web' }),
+        h('button', { className: 'close', title: 'Close', textContent: '\u2715', onclick: close })),
+      h('div', { className: 'body' },
+        h('h2', { textContent: 'Platforms' }),
+        ...stable.map(row),
+        ...(extra.length ? [h('h2', { textContent: 'More platforms (experimental)' }), ...extra.map(row)] : []),
+        h('p', { textContent: '\u26a0 Experimental viewers can break without notice and replace the stable '
+          + 'provider of their platform. Changes apply to every site after the page reloads.' })),
+      h('footer', {},
+        h('button', { className: 'reset', textContent: 'Defaults', onclick: () => {
+          for (const [platform, show] of selects) {
+            picked.set(platform.id, defaultOf(platform));
+            show();
+          }
+        } }),
+        h('button', { textContent: 'Cancel', onclick: close }),
+        h('button', { className: 'primary', textContent: 'Save & reload', onclick: () => save(picked) })));
+    const backdrop = h('div', { className: 'backdrop', onclick: event => {
+      if (event.target === backdrop) close();
+    } }, panel);
+    backdrop.addEventListener('keydown', event => {
+      if (event.key === 'Escape') close();
+    });
+    host = h('div', { id: 'reroute-web-settings' });
+    const root = host.attachShadow({ mode: 'open' });
+    style(root);
+    root.append(backdrop);
+    (document.body || document.documentElement).append(host);
+    if (selects.length) selects[0][2].focus();
+  };
+
+  if (typeof GM_registerMenuCommand === 'function' && typeof GM_setValue === 'function') {
+    GM_registerMenuCommand('\u2699 Reroute Web settings', open);
   }
   return RULES.filter(rule => groups.has(rule.group));
 })().map(rule => ({
