@@ -81,6 +81,11 @@ CASES = [
     ("tiktok-urlebird", "https://vm.tiktok.com/ZS4Ng6129/", "https://vm.tiktok.com/ZS4Ng6129/"),
     ("tiktok-peekprofile", "https://www.tiktok.com/@khaby.lame", "https://peekprofile.com/#reroute=khaby.lame"),
     ("tiktok-peekprofile", f"https://www.tiktok.com/@khaby.lame/video/{VIDEO}", f"https://www.tiktok.com/@khaby.lame/video/{VIDEO}"),
+    # Reddit: direct Redlib instances
+    ("reddit-redlib", "https://www.reddit.com/r/python/comments/abc123/title/?utm_source=share", "https://redlib.catsarch.com/r/python/comments/abc123/title/?utm_source=share"),
+    ("reddit-redlib", "https://www.reddit.com/gallery/abc123", "https://redlib.catsarch.com/comments/abc123"),
+    ("reddit-redlib", "https://www.reddit.com/settings", "https://www.reddit.com/settings"),
+    ("reddit-redlib", "https://www.reddit.com/r/python/?new_reddit=true", "https://www.reddit.com/r/python/?new_reddit=true"),
     # Facebook: public profiles and pages only.
     ("facebook", "https://www.facebook.com/natgeo?mibextid=abc", "https://peekvoya.com/#reroute=https://www.facebook.com/natgeo"),
     ("facebook", "https://m.facebook.com/profile.php?id=4&ref=x", "https://peekvoya.com/#reroute=4"),

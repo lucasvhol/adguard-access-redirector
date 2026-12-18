@@ -110,6 +110,84 @@ fallbacks = ["exporttok"]
 handoff = { input = 'input[type="text"], input[type="search"], input:not([type])' }
 routes.profile = 'https://peekprofile.com/#reroute=$2'
 
+# ---------------------------------------------------------------------- Reddit
+# Direct Redlib instances from github.com/redlib-org/redlib-instances (instances.md, Dec 17 2026),
+# all also live in Fastside's health check. Ordered by Redlib version, newest first, non-Cloudflare
+# first within a version. The first is the primary; the others are its backups, in order.
+
+[platforms.reddit.providers.redlib-catsarch]
+name = "Redlib (direct instances)"
+home = "https://redlib.catsarch.com"
+kind = "Redlib instance, with the other public instances as backups"
+fallbacks = ["redlib-reallyawesome", "redlib-r4fo", "redlib-cowrip", "redlib-nadeko", "redlib-privadency", "redlib-tiekoetter", "redlib-hbubli", "redlib-utilibre", "redlib-jeremyh"]
+routes.gallery = 'https://redlib.catsarch.com/comments/$3'
+routes.page = 'https://redlib.catsarch.com/$3'
+
+# Backups only.
+
+[platforms.reddit.providers.redlib-reallyawesome]
+name = "Redlib (redlib.reallyaweso.me)"
+home = "https://redlib.reallyaweso.me"
+kind = "Redlib instance"
+routes.gallery = 'https://redlib.reallyaweso.me/comments/$3'
+routes.page = 'https://redlib.reallyaweso.me/$3'
+
+[platforms.reddit.providers.redlib-r4fo]
+name = "Redlib (redlib.r4fo.com)"
+home = "https://redlib.r4fo.com"
+kind = "Redlib instance"
+routes.gallery = 'https://redlib.r4fo.com/comments/$3'
+routes.page = 'https://redlib.r4fo.com/$3'
+
+[platforms.reddit.providers.redlib-cowrip]
+name = "Redlib (redlib.cow.rip)"
+home = "https://redlib.cow.rip"
+kind = "Redlib instance"
+routes.gallery = 'https://redlib.cow.rip/comments/$3'
+routes.page = 'https://redlib.cow.rip/$3'
+
+[platforms.reddit.providers.redlib-nadeko]
+name = "Redlib (redlib.nadeko.net)"
+home = "https://redlib.nadeko.net"
+kind = "Redlib instance"
+routes.gallery = 'https://redlib.nadeko.net/comments/$3'
+routes.page = 'https://redlib.nadeko.net/$3'
+
+[platforms.reddit.providers.redlib-privadency]
+name = "Redlib (redlib.privadency.com)"
+home = "https://redlib.privadency.com"
+kind = "Redlib instance"
+routes.gallery = 'https://redlib.privadency.com/comments/$3'
+routes.page = 'https://redlib.privadency.com/$3'
+
+[platforms.reddit.providers.redlib-tiekoetter]
+name = "Redlib (redlib.tiekoetter.com)"
+home = "https://redlib.tiekoetter.com"
+kind = "Redlib instance"
+routes.gallery = 'https://redlib.tiekoetter.com/comments/$3'
+routes.page = 'https://redlib.tiekoetter.com/$3'
+
+[platforms.reddit.providers.redlib-hbubli]
+name = "Redlib (redlib.hbubli.cc)"
+home = "https://redlib.hbubli.cc"
+kind = "Redlib instance"
+routes.gallery = 'https://redlib.hbubli.cc/comments/$3'
+routes.page = 'https://redlib.hbubli.cc/$3'
+
+[platforms.reddit.providers.redlib-utilibre]
+name = "Redlib (redlib.utilibre.org)"
+home = "https://redlib.utilibre.org"
+kind = "Redlib instance"
+routes.gallery = 'https://redlib.utilibre.org/comments/$3'
+routes.page = 'https://redlib.utilibre.org/$3'
+
+[platforms.reddit.providers.redlib-jeremyh]
+name = "Redlib (reddit.jeremyh.xyz)"
+home = "https://reddit.jeremyh.xyz"
+kind = "Redlib instance"
+routes.gallery = 'https://reddit.jeremyh.xyz/comments/$3'
+routes.page = 'https://reddit.jeremyh.xyz/$3'
+
 # -------------------------------------------------------------------- Facebook
 [platforms.facebook]
 title = "Facebook"
@@ -715,6 +793,10 @@ parts = [["tiktok", "urlebird"]]
 [[filters]]
 name = "tiktok-peekprofile"
 parts = [["tiktok", "peekprofile"]]
+
+[[filters]]
+name = "reddit-redlib"
+parts = [["reddit", "redlib-catsarch"]]
 
 [[filters]]
 name = "facebook"

@@ -69,6 +69,16 @@
 // @match        *://*.peekprofile.com/*
 // @match        *://*.peekvoya.com/*
 // @match        *://*.tikvib.com/*
+// @match        *://*.redlib.catsarch.com/*
+// @match        *://*.redlib.reallyaweso.me/*
+// @match        *://*.redlib.r4fo.com/*
+// @match        *://*.redlib.cow.rip/*
+// @match        *://*.redlib.nadeko.net/*
+// @match        *://*.redlib.privadency.com/*
+// @match        *://*.redlib.tiekoetter.com/*
+// @match        *://*.redlib.hbubli.cc/*
+// @match        *://*.redlib.utilibre.org/*
+// @match        *://*.reddit.jeremyh.xyz/*
 // @match        *://*.fastsi.de/*
 // @match        *://*.antifandom.com/*
 // @match        *://*.md.vern.cc/*
@@ -101,6 +111,16 @@
 // @match        *://*.archive.li/*
 // @match        *://*.archive.md/*
 // @connect      old.reddit.com
+// @connect      redlib.catsarch.com
+// @connect      redlib.reallyaweso.me
+// @connect      redlib.r4fo.com
+// @connect      redlib.cow.rip
+// @connect      redlib.nadeko.net
+// @connect      redlib.privadency.com
+// @connect      redlib.tiekoetter.com
+// @connect      redlib.hbubli.cc
+// @connect      redlib.utilibre.org
+// @connect      reddit.jeremyh.xyz
 // @connect      fastsi.de
 // @connect      antifandom.com
 // @connect      md.vern.cc
@@ -207,6 +227,54 @@
   "group": "reddit:old"
  },
  {
+  "select": "^https?://((www|new|np|m|amp|i|sh)\\.)?reddit\\.com/(.*)$",
+  "except": [
+   "^https?://([^/]+\\.)?reddit\\.com/account([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/answers([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/api([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/appeal([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/appeals([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/auth([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/avatar([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/chat([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/coins([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/community\\-points([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/gallery([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/login([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/logout([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/mail([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/media([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/message/compose([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/mod([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/notifications([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/poll([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/premium([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/register([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/rpan([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/settings([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/talk([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/topics([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/v1([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?reddit\\.com/vault([^\\w.%-]|$)",
+   "^https?://((www|new|np|m|amp|i|sh)\\.)?reddit\\.com/(r|u|user)/[A-Za-z0-9_-]+/s/[^/?#]+/?([?#].*)?$",
+   "^https?://((www|new|np|m|amp|i|sh)\\.)?reddit\\.com/[^#]*[?&]new_reddit=true([&#].*)?$"
+  ],
+  "pattern": "^https?://((www|new|np|m|amp|i|sh)\\.)?reddit\\.com/(.*)$",
+  "replace": [
+   "https://redlib.catsarch.com/$3",
+   "https://redlib.reallyaweso.me/$3",
+   "https://redlib.r4fo.com/$3",
+   "https://redlib.cow.rip/$3",
+   "https://redlib.nadeko.net/$3",
+   "https://redlib.privadency.com/$3",
+   "https://redlib.tiekoetter.com/$3",
+   "https://redlib.hbubli.cc/$3",
+   "https://redlib.utilibre.org/$3",
+   "https://reddit.jeremyh.xyz/$3"
+  ],
+  "group": "reddit:redlib-catsarch"
+ },
+ {
   "select": "^https?://((www|new|np|m|amp|i|sh)\\.)?reddit\\.com/gallery/([A-Za-z0-9]+)/?([?#].*)?$",
   "except": [
    "^https?://((www|new|np|m|amp|i|sh)\\.)?reddit\\.com/[^#]*[?&]new_reddit=true([&#].*)?$"
@@ -216,6 +284,26 @@
    "https://old.reddit.com/comments/$3"
   ],
   "group": "reddit:old"
+ },
+ {
+  "select": "^https?://((www|new|np|m|amp|i|sh)\\.)?reddit\\.com/gallery/([A-Za-z0-9]+)/?([?#].*)?$",
+  "except": [
+   "^https?://((www|new|np|m|amp|i|sh)\\.)?reddit\\.com/[^#]*[?&]new_reddit=true([&#].*)?$"
+  ],
+  "pattern": "^https?://((www|new|np|m|amp|i|sh)\\.)?reddit\\.com/gallery/([A-Za-z0-9]+)/?([?#].*)?$",
+  "replace": [
+   "https://redlib.catsarch.com/comments/$3",
+   "https://redlib.reallyaweso.me/comments/$3",
+   "https://redlib.r4fo.com/comments/$3",
+   "https://redlib.cow.rip/comments/$3",
+   "https://redlib.nadeko.net/comments/$3",
+   "https://redlib.privadency.com/comments/$3",
+   "https://redlib.tiekoetter.com/comments/$3",
+   "https://redlib.hbubli.cc/comments/$3",
+   "https://redlib.utilibre.org/comments/$3",
+   "https://reddit.jeremyh.xyz/comments/$3"
+  ],
+  "group": "reddit:redlib-catsarch"
  },
  {
   "select": "^https?://([a-z0-9-]+)\\.fandom\\.com/wiki/([^?#]+)([?#].*)?$",
@@ -2211,7 +2299,13 @@
    "group": "reddit:old",
    "name": "Old Reddit"
   },
-  "experimental": []
+  "experimental": [
+   {
+    "id": "reddit-redlib",
+    "group": "reddit:redlib-catsarch",
+    "name": "Redlib (direct instances)"
+   }
+  ]
  },
  {
   "id": "articles",
