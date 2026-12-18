@@ -2,7 +2,7 @@
 // @name         Reroute Web - all-in-one
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
 // @author       lucasvhol
-// @version      1.4.1.10401
+// @version      1.4.1.10500
 // @description  Redirects X / Twitter to Xitter; Instagram to Imginn; TikTok to ExportTok; Reddit to Old Reddit; News articles to archive.today (.is). Backups: XCancel, nitter.net, Nitter via Fastside, KittyGram via Fastside, ProxiTok via Fastside, archive.today (.ph), archive.today (.li), archive.today (.md). Experimental viewers can be enabled from the userscript menu.
 // @homepageURL  https://github.com/lucasvhol/reroute-web
 // @supportURL   https://github.com/lucasvhol/reroute-web/issues
@@ -71,7 +71,9 @@
 // @match        *://*.skyview.social/*
 // @match        *://*.imginn.com/*
 // @match        *://*.dumpor.io/*
+// @match        *://*.kg.meowing.de/*
 // @match        *://*.exporttok.com/*
+// @match        *://*.urlebird.com/*
 // @match        *://*.twineo.drgns.space/*
 // @match        *://*.twstalker.com/*
 // @match        *://*.xcancel.com/*
@@ -95,8 +97,10 @@
 // @connect      anonyig.com
 // @connect      imginn.com
 // @connect      dumpor.io
+// @connect      kg.meowing.de
 // @connect      einzzcookie.org
 // @connect      exporttok.com
+// @connect      urlebird.com
 // @connect      www.tikvib.com
 // @connect      peekprofile.com
 // @connect      twineo.drgns.space
@@ -1118,6 +1122,41 @@
   "group": "instagram:imginn"
  },
  {
+  "select": "^https?://(www\\.|m\\.)?instagram\\.com/([A-Za-z0-9_.]+)/?([?#].*)?$",
+  "except": [
+   "^https?://([^/]+\\.)?instagram\\.com/about([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/accounts([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/api([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/challenge([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/checkpoint([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/developer([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/direct([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/download([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/emails([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/explore([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/graphql([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/legal([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/oauth([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/p([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/privacy([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/reel([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/reels([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/session([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/share([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/stories([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/tv([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/web([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?instagram\\.com/your_activity([^\\w.%-]|$)"
+  ],
+  "pattern": "^https?://(www\\.|m\\.)?instagram\\.com/([A-Za-z0-9_.]+)/?([?#].*)?$",
+  "replace": [
+   "https://kg.meowing.de/$2",
+   "https://fastsi.de/kittygram/$2",
+   "https://imginn.com/$2/"
+  ],
+  "group": "instagram:kittygram"
+ },
+ {
   "select": "^https?://(www\\.|m\\.)?instagram\\.com/([A-Za-z0-9_.]+/)?(p|reels?|tv)/([A-Za-z0-9_-]+)/?([?#].*)?$",
   "except": [
    "^https?://([^/]+\\.)?instagram\\.com/share([^\\w.%-]|$)"
@@ -1128,6 +1167,19 @@
    "https://fastsi.de/kittygram/p/$4"
   ],
   "group": "instagram:imginn"
+ },
+ {
+  "select": "^https?://(www\\.|m\\.)?instagram\\.com/([A-Za-z0-9_.]+/)?(p|reels?|tv)/([A-Za-z0-9_-]+)/?([?#].*)?$",
+  "except": [
+   "^https?://([^/]+\\.)?instagram\\.com/share([^\\w.%-]|$)"
+  ],
+  "pattern": "^https?://(www\\.|m\\.)?instagram\\.com/([A-Za-z0-9_.]+/)?(p|reels?|tv)/([A-Za-z0-9_-]+)/?([?#].*)?$",
+  "replace": [
+   "https://kg.meowing.de/p/$4",
+   "https://fastsi.de/kittygram/p/$4",
+   "https://imginn.com/p/$4/"
+  ],
+  "group": "instagram:kittygram"
  },
  {
   "select": "^https?://(www\\.|m\\.)?tiktok\\.com/@([\\w.-]+)/(video|photo)/([0-9]+)/?([?#].*)?$",
@@ -1148,6 +1200,16 @@
    "https://fastsi.de/proxitok/@$2/video/$4"
   ],
   "group": "tiktok:exporttok"
+ },
+ {
+  "select": "^https?://(www\\.|m\\.)?tiktok\\.com/@([\\w.-]+)/(video|photo)/([0-9]+)/?([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://(www\\.|m\\.)?tiktok\\.com/@([\\w.-]+)/(video|photo)/([0-9]+)/?([?#].*)?$",
+  "replace": [
+   "https://urlebird.com/video/$4/",
+   "https://exporttok.com/tiktok/viewer/@$2/$4"
+  ],
+  "group": "tiktok:urlebird"
  },
  {
   "select": "^https?://(www\\.|m\\.)?tiktok\\.com/@([\\w.-]+)/(video|photo)/([0-9]+)/?([?#].*)?$",
@@ -1194,7 +1256,17 @@
   "except": [],
   "pattern": "^https?://(www\\.|m\\.)?tiktok\\.com/@([\\w.-]+)/?([?#].*)?$",
   "replace": [
-   "https://www.tikvib.com/#reroute=$2",
+   "https://urlebird.com/user/$2/",
+   "https://exporttok.com/tiktok/account/$2"
+  ],
+  "group": "tiktok:urlebird"
+ },
+ {
+  "select": "^https?://(www\\.|m\\.)?tiktok\\.com/@([\\w.-]+)/?([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://(www\\.|m\\.)?tiktok\\.com/@([\\w.-]+)/?([?#].*)?$",
+  "replace": [
+   "https://www.tikvib.com/profile/$2",
    "https://exporttok.com/tiktok/account/$2"
   ],
   "group": "tiktok:tikvib"
@@ -1217,6 +1289,16 @@
    "https://exporttok.com/tiktok/viewer/@/$3"
   ],
   "group": "tiktok:exporttok"
+ },
+ {
+  "select": "^https?://(www\\.|m\\.)?tiktok\\.com/@/(video|photo)/([0-9]+)/?([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://(www\\.|m\\.)?tiktok\\.com/@/(video|photo)/([0-9]+)/?([?#].*)?$",
+  "replace": [
+   "https://urlebird.com/video/$3/",
+   "https://exporttok.com/tiktok/viewer/@/$3"
+  ],
+  "group": "tiktok:urlebird"
  },
  {
   "select": "^https?://(www\\.|m\\.)?twitch\\.tv/([A-Za-z0-9_]{3,25})/?([?#].*)?$",
@@ -1909,6 +1991,13 @@
   "replaces": "Instagram"
  },
  {
+  "id": "instagram-kittygram",
+  "label": "Instagram to KittyGram (kg.meowing.de)",
+  "platform": "instagram",
+  "group": "instagram:kittygram",
+  "replaces": "Instagram"
+ },
+ {
   "id": "tiktok-einzz",
   "label": "TikTok to EinzzTools",
   "platform": "tiktok",
@@ -1920,6 +2009,13 @@
   "label": "TikTok to TikVib",
   "platform": "tiktok",
   "group": "tiktok:tikvib",
+  "replaces": "TikTok"
+ },
+ {
+  "id": "tiktok-urlebird",
+  "label": "TikTok to Urlebird",
+  "platform": "tiktok",
+  "group": "tiktok:urlebird",
   "replaces": "TikTok"
  },
  {

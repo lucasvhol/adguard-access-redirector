@@ -18,7 +18,7 @@
 #
 # Every provider here comes from https://fmhy.net/social-media-tools. See README "Experimental".
 
-version = "1.4.1"
+version = "1.5.0"
 
 # --------------------------------------------------------------------------- X
 # TwStalker mirrors X's paths (/user, /user/status/ID); checked on a live profile page.
@@ -55,6 +55,18 @@ fallbacks = ["imginn"]
 handoff = { input = 'input[type="text"], input[type="search"], input:not([type])' }
 routes.profile = 'https://anonyig.com/#reroute=$2'
 
+# kg.meowing.de is a single KittyGram instance (https://codeberg.org/irelephant/kittygram), one of
+# the instances Fastside rotates through for the stable "KittyGram via Fastside" provider. Pinning
+# it skips Fastside's pick; single instances can be rate limited by Instagram, hence the backups.
+# KittyGram serves every post type, reels included, under /p/<shortcode>.
+[platforms.instagram.providers.kittygram]
+name = "KittyGram (kg.meowing.de)"
+home = "https://kg.meowing.de"
+kind = "KittyGram instance"
+fallbacks = ["fastside", "imginn"]
+routes.post = 'https://kg.meowing.de/p/$4'
+routes.profile = 'https://kg.meowing.de/$2'
+
 # ---------------------------------------------------------------------- TikTok
 # EinzzTools has one input for "@username, user ID, video link or short link" and no deep links.
 # Only public lookups are handed off; its optional TikTok session ID field is never touched.
@@ -68,14 +80,27 @@ routes.video = 'https://einzzcookie.org/#reroute=https://www.tiktok.com/@$2/$3/$
 routes.video_nouser = 'https://einzzcookie.org/#reroute=https://www.tiktok.com/@/$2/$3'
 routes.profile = 'https://einzzcookie.org/#reroute=@$2'
 
+# TikVib has profile deep links (/profile/<user>); videos still go through its search box.
 [platforms.tiktok.providers.tikvib]
 name = "TikVib"
 home = "https://www.tikvib.com"
-kind = "Viewer (search box handoff)"
+kind = "Viewer (profile links, search box handoff for videos)"
 fallbacks = ["exporttok"]
 handoff = { input = 'input[type="text"], input[type="search"], input[type="url"], input:not([type])' }
 routes.video = 'https://www.tikvib.com/#reroute=https://www.tiktok.com/@$2/$3/$4'
-routes.profile = 'https://www.tikvib.com/#reroute=$2'
+routes.profile = 'https://www.tikvib.com/profile/$2'
+
+# Urlebird links profiles as /user/<user>/ and videos as /video/<slug>-<id>/, where the slug comes
+# from the caption. Its own pages also link captionless videos as /video/<id>/, so the bare ID is
+# used. Photo posts get the same /video/<id>/ path, which is unverified.
+[platforms.tiktok.providers.urlebird]
+name = "Urlebird"
+home = "https://urlebird.com"
+kind = "Viewer"
+fallbacks = ["exporttok"]
+routes.video = 'https://urlebird.com/video/$4/'
+routes.video_nouser = 'https://urlebird.com/video/$3/'
+routes.profile = 'https://urlebird.com/user/$2/'
 
 [platforms.tiktok.providers.peekprofile]
 name = "PeekProfile"
@@ -406,12 +431,20 @@ name = "instagram-anonyig"
 parts = [["instagram", "anonyig"]]
 
 [[filters]]
+name = "instagram-kittygram"
+parts = [["instagram", "kittygram"]]
+
+[[filters]]
 name = "tiktok-einzz"
 parts = [["tiktok", "einzz"]]
 
 [[filters]]
 name = "tiktok-tikvib"
 parts = [["tiktok", "tikvib"]]
+
+[[filters]]
+name = "tiktok-urlebird"
+parts = [["tiktok", "urlebird"]]
 
 [[filters]]
 name = "tiktok-peekprofile"

@@ -2,7 +2,7 @@
 // @name         Reroute Web (experimental) - tiktok-tikvib
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
 // @author       lucasvhol
-// @version      1.4.1
+// @version      1.5.0
 // @description  Redirects TikTok to TikVib. Backups: ExportTok.
 // @homepageURL  https://github.com/lucasvhol/reroute-web
 // @supportURL   https://github.com/lucasvhol/reroute-web/issues
@@ -52,7 +52,7 @@
   "except": [],
   "pattern": "^https?://(www\\.|m\\.)?tiktok\\.com/@([\\w.-]+)/?([?#].*)?$",
   "replace": [
-   "https://www.tikvib.com/#reroute=$2",
+   "https://www.tikvib.com/profile/$2",
    "https://exporttok.com/tiktok/account/$2"
   ]
  }
