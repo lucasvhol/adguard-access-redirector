@@ -1,0 +1,9 @@
+! Title: Reroute Web (experimental) - fandom
+! Description: Redirects Fandom to BreezeWiki via Fastside.
+! Version: 1.6.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/([a-z0-9-]+)\.fandom\.com\/wiki\/([^?#]+)([?#].*)?$/$urltransform=/^https?:\/\/([a-z0-9-]+)\.fandom\.com\/wiki\/([^?#]+)([?#].*)?\$/https:\/\/fastsi.de\/breezewiki\/\$1\/wiki\/\$2/
+@@/^https?:\/\/(www|community|auth|about|services|static|vignette|support)\.fandom\.com\//$urltransform=/^https?:\/\/([a-z0-9-]+)\.fandom\.com\/wiki\/([^?#]+)([?#].*)?\$/https:\/\/fastsi.de\/breezewiki\/\$1\/wiki\/\$2/

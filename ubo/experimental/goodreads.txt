@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - goodreads (uBlock Origin)
+! Description: Redirects Goodreads to BiblioReads via Fastside. Backups: BiblioReads (eu.org).
+! Version: 1.6.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/reroute-web-experimental.resources.js in uBO's userResourcesLocation. See README.
+goodreads.com##+js(reroute-web-experimental, goodreads)

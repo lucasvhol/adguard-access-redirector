@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - genius (uBlock Origin)
+! Description: Redirects Genius to Dumb via Fastside. Backups: Dumb (artemislena.eu).
+! Version: 1.6.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/reroute-web-experimental.resources.js in uBO's userResourcesLocation. See README.
+genius.com##+js(reroute-web-experimental, genius)

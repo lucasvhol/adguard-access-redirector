@@ -18,7 +18,7 @@
 #
 # Every provider here comes from https://fmhy.net/social-media-tools. See README "Experimental".
 
-version = "1.5.0"
+version = "1.6.0"
 
 # --------------------------------------------------------------------------- X
 # TwStalker mirrors X's paths (/user, /user/status/ID); checked on a live profile page.
@@ -413,6 +413,272 @@ kind = "First-party public channel preview"
 adguard = false
 routes.channel = 'https://t.me/s/$2$3'
 
+# ----------------------------------------------------------------------- Imgur
+# Platforms below were added in Dec 2026 from Fastside's health-checked catalogue
+# (github.com/cofob/fastside, services.json); paths follow each frontend's routes or LibRedirect's mapping.
+[platforms.imgur]
+title = "Imgur"
+icon = "imgur"
+regex_selector = true
+
+[[platforms.imgur.routes]]
+id = "post"
+hosts = ["imgur.com"]
+# Albums, galleries, tags and users: rimgo serves the same paths.
+pattern = '^https?://(www\.|m\.)?<host>/((a|gallery|t|user)/[A-Za-z0-9_-]+)/?([?#].*)?$'
+
+[[platforms.imgur.routes]]
+id = "image"
+hosts = ["imgur.com"]
+# Single posts are /<id>; site pages of the same length are listed in `reserved`.
+pattern = '^https?://(www\.|m\.)?<host>/([A-Za-z0-9]{5,8})/?([?#].*)?$'
+reserved = [
+    "about", "account", "apps", "emerald", "logout", "memegen", "privacy", "random", "register",
+    "removal", "rules", "search", "signin", "stats", "upload", "vidgif",
+]
+
+[[platforms.imgur.routes]]
+id = "direct"
+hosts = ["imgur.com"]
+pattern = '^https?://i\.<host>/([A-Za-z0-9]{5,8})\.([A-Za-z0-9]{3,4})([?#].*)?$'
+
+[platforms.imgur.providers.fastside]
+name = "Rimgo via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live Rimgo instances"
+fallbacks = ["rimgo-artemislena"]
+routes.post = 'https://fastsi.de/rimgo/$2'
+routes.image = 'https://fastsi.de/rimgo/$2'
+routes.direct = 'https://fastsi.de/rimgo/$1.$2'
+
+# Backup only.
+[platforms.imgur.providers.rimgo-artemislena]
+name = "Rimgo (artemislena.eu)"
+home = "https://imgur.artemislena.eu"
+kind = "Rimgo instance"
+routes.post = 'https://imgur.artemislena.eu/$2'
+routes.image = 'https://imgur.artemislena.eu/$2'
+routes.direct = 'https://imgur.artemislena.eu/$1.$2'
+
+# ----------------------------------------------------------------------- Quora
+[platforms.quora]
+title = "Quora"
+icon = "quora"
+regex_selector = true
+
+[[platforms.quora.routes]]
+id = "question"
+hosts = ["quora.com"]
+# Questions are hyphenated slugs. Quetre has no answer pages, so /answer/<user> opens the question.
+pattern = '^https?://(www\.)?<host>/([A-Za-z0-9%]+(-[A-Za-z0-9%]+)+)(/answers?/[^?#]*)?/?([?#].*)?$'
+
+[[platforms.quora.routes]]
+id = "section"
+hosts = ["quora.com"]
+pattern = '^https?://(www\.)?<host>/(profile|topic|unanswered)/([^/?#]+)/?([?#].*)?$'
+
+[[platforms.quora.routes]]
+id = "lang_question"
+hosts = ["quora.com"]
+# Language sites (pt.quora.com) map to Quetre's ?lang= parameter.
+pattern = '^https?://([a-z]{2})\.<host>/([A-Za-z0-9%]+(-[A-Za-z0-9%]+)+)(/answers?/[^?#]*)?/?([?#].*)?$'
+
+[[platforms.quora.routes]]
+id = "lang_section"
+hosts = ["quora.com"]
+pattern = '^https?://([a-z]{2})\.<host>/(profile|topic|unanswered)/([^/?#]+)/?([?#].*)?$'
+
+# Quetre routes: /:slug, /profile/:name, /topic/:slug, /unanswered/:slug (routes/viewRoutes.js).
+[platforms.quora.providers.fastside]
+name = "Quetre via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live Quetre instances"
+fallbacks = ["quetre-vern"]
+routes.question = 'https://fastsi.de/quetre/$2'
+routes.section = 'https://fastsi.de/quetre/$2/$3'
+routes.lang_question = 'https://fastsi.de/quetre/$2?lang=$1'
+routes.lang_section = 'https://fastsi.de/quetre/$2/$3?lang=$1'
+
+# Backup only.
+[platforms.quora.providers.quetre-vern]
+name = "Quetre (vern.cc)"
+home = "https://qr.vern.cc"
+kind = "Quetre instance"
+routes.question = 'https://qr.vern.cc/$2'
+routes.section = 'https://qr.vern.cc/$2/$3'
+routes.lang_question = 'https://qr.vern.cc/$2?lang=$1'
+routes.lang_section = 'https://qr.vern.cc/$2/$3?lang=$1'
+
+# ---------------------------------------------------------------------- Medium
+[platforms.medium]
+title = "Medium"
+icon = "medium"
+regex_selector = true
+
+[[platforms.medium.routes]]
+id = "post"
+hosts = ["medium.com"]
+# /@user/<slug>-<id>, /<publication>/<slug>-<id> and /p/<id>; posts end in a hex ID.
+# Publications on their own domains cannot be listed and are left alone.
+pattern = '^https?://(www\.)?<host>/(@[A-Za-z0-9._-]+|[a-z0-9-]+)/([A-Za-z0-9-]*-)?([0-9a-f]{10,16})/?([?#].*)?$'
+
+[[platforms.medium.routes]]
+id = "subdomain"
+hosts = ["medium.com"]
+# <user>.medium.com/<slug>-<id> is the same post as medium.com/@<user>/<slug>-<id>.
+pattern = '^https?://([a-z0-9-]+)\.<host>/([A-Za-z0-9-]*-)?([0-9a-f]{10,16})/?([?#].*)?$'
+reserved_patterns = [
+    '^https?://(www|link|api|help|policy|glyph|miro|cdn-images-[0-9]+|cdn-static-[0-9]+)\.medium\.com/',
+]
+
+[platforms.medium.providers.fastside]
+name = "Scribe via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live Scribe instances"
+fallbacks = ["libmedium-vern"]
+routes.post = 'https://fastsi.de/scribe/$2/$3$4'
+routes.subdomain = 'https://fastsi.de/scribe/@$1/$2$3'
+
+# Backup only: LibMedium takes the same paths as Scribe.
+[platforms.medium.providers.libmedium-vern]
+name = "LibMedium (vern.cc)"
+home = "https://md.vern.cc"
+kind = "LibMedium instance"
+routes.post = 'https://md.vern.cc/$2/$3$4'
+routes.subdomain = 'https://md.vern.cc/@$1/$2$3'
+
+# ---------------------------------------------------------------------- Fandom
+[platforms.fandom]
+title = "Fandom"
+icon = "fandom"
+regex_selector = true
+
+[[platforms.fandom.routes]]
+id = "page"
+hosts = ["fandom.com"]
+# <wiki>.fandom.com/wiki/<page>. Language wikis (/<lang>/wiki/) are left alone.
+pattern = '^https?://([a-z0-9-]+)\.<host>/wiki/([^?#]+)([?#].*)?$'
+reserved_patterns = [
+    '^https?://(www|community|auth|about|services|static|vignette|support)\.fandom\.com/',
+]
+
+[platforms.fandom.providers.fastside]
+name = "BreezeWiki via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live BreezeWiki instances"
+fallbacks = ["antifandom"]
+routes.page = 'https://fastsi.de/breezewiki/$1/wiki/$2'
+
+# Backup only.
+[platforms.fandom.providers.antifandom]
+name = "BreezeWiki (antifandom.com)"
+home = "https://antifandom.com"
+kind = "BreezeWiki instance"
+routes.page = 'https://antifandom.com/$1/wiki/$2'
+
+# ---------------------------------------------------------------------- Genius
+[platforms.genius]
+title = "Genius"
+icon = "genius"
+regex_selector = true
+
+[[platforms.genius.routes]]
+id = "lyrics"
+hosts = ["genius.com"]
+pattern = '^https?://(www\.)?<host>/([A-Za-z0-9%-]+-lyrics)/?([?#].*)?$'
+
+[platforms.genius.providers.fastside]
+name = "Dumb via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live Dumb instances"
+fallbacks = ["dumb-artemislena"]
+routes.lyrics = 'https://fastsi.de/dumb/$2'
+
+# Backup only.
+[platforms.genius.providers.dumb-artemislena]
+name = "Dumb (artemislena.eu)"
+home = "https://dumb.artemislena.eu"
+kind = "Dumb instance"
+routes.lyrics = 'https://dumb.artemislena.eu/$2'
+
+# ------------------------------------------------------------------- Goodreads
+[platforms.goodreads]
+title = "Goodreads"
+icon = "goodreads"
+regex_selector = true
+
+[[platforms.goodreads.routes]]
+id = "page"
+hosts = ["goodreads.com"]
+# Every Goodreads path BiblioReads mirrors (its pages/ directory).
+pattern = '^https?://(www\.|m\.)?<host>/((book|author|list|shelf)/show|author/list|series|work/(editions|quotes|questions)|genres|quotes)/([^/?#]+)/?([?#].*)?$'
+
+[platforms.goodreads.providers.fastside]
+name = "BiblioReads via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live BiblioReads instances"
+fallbacks = ["biblioreads-eu"]
+routes.page = 'https://fastsi.de/biblioreads/$2/$5'
+
+# Backup only.
+[platforms.goodreads.providers.biblioreads-eu]
+name = "BiblioReads (eu.org)"
+home = "https://biblioreads.eu.org"
+kind = "BiblioReads instance"
+routes.page = 'https://biblioreads.eu.org/$2/$5'
+
+# ----------------------------------------------------------------------- Pixiv
+[platforms.pixiv]
+title = "Pixiv"
+icon = "pixiv"
+regex_selector = true
+
+[[platforms.pixiv.routes]]
+id = "page"
+hosts = ["pixiv.net"]
+# Artworks and users, with or without a language prefix (/en/artworks/<id>).
+pattern = '^https?://(www\.)?<host>/([a-z]{2}/)?(artworks|users)/([0-9]+)/?([?#].*)?$'
+
+[platforms.pixiv.providers.fastside]
+name = "PixivFE via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live PixivFE instances"
+fallbacks = ["pixivfe-exozy"]
+routes.page = 'https://fastsi.de/pixivfe/$3/$4'
+
+# Backup only.
+[platforms.pixiv.providers.pixivfe-exozy]
+name = "PixivFE (exozy.me)"
+home = "https://pixivfe.exozy.me"
+kind = "PixivFE instance"
+routes.page = 'https://pixivfe.exozy.me/$3/$4'
+
+# ----------------------------------------------------------------------- Tenor
+[platforms.tenor]
+title = "Tenor"
+icon = "tenor"
+regex_selector = true
+
+[[platforms.tenor.routes]]
+id = "view"
+hosts = ["tenor.com"]
+# GIF pages, with or without a locale prefix (/pt-BR/view/<slug>). Soprano only serves /view and /search.
+pattern = '^https?://(www\.)?<host>/([a-z]{2}(-[A-Za-z]{2})?/)?view/([A-Za-z0-9%-]+)/?([?#].*)?$'
+
+[platforms.tenor.providers.fastside]
+name = "Soprano via Fastside"
+home = "https://fastsi.de"
+kind = "Auto-failover across live Soprano instances"
+fallbacks = ["soprano-vern"]
+routes.view = 'https://fastsi.de/soprano/view/$4'
+
+# Backup only.
+[platforms.tenor.providers.soprano-vern]
+name = "Soprano (vern.cc)"
+home = "https://sp.vern.cc"
+kind = "Soprano instance"
+routes.view = 'https://sp.vern.cc/view/$4'
+
 # --------------------------------------------------------------------- Filters
 [[filters]]
 name = "twitter-twstalker"
@@ -478,7 +744,40 @@ parts = [["bluesky", "witchsky"]]
 name = "telegram"
 parts = [["telegram", "preview"]]
 
-# Every new platform except YouTube, which is the most likely to be unwanted.
+[[filters]]
+name = "imgur"
+parts = [["imgur", "fastside"]]
+
+[[filters]]
+name = "quora"
+parts = [["quora", "fastside"]]
+
+[[filters]]
+name = "medium"
+parts = [["medium", "fastside"]]
+
+[[filters]]
+name = "fandom"
+parts = [["fandom", "fastside"]]
+
+[[filters]]
+name = "genius"
+parts = [["genius", "fastside"]]
+
+[[filters]]
+name = "goodreads"
+parts = [["goodreads", "fastside"]]
+
+[[filters]]
+name = "pixiv"
+parts = [["pixiv", "fastside"]]
+
+[[filters]]
+name = "tenor"
+parts = [["tenor", "fastside"]]
+
+# The platforms added with the experimental channel, except YouTube, which is the most likely to be
+# unwanted. Platforms added later are published as their own lists only.
 [[filters]]
 name = "new-platforms"
 parts = [

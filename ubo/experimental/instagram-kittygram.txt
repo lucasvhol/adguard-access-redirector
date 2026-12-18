@@ -1,6 +1,6 @@
 ! Title: Reroute Web (experimental) - instagram-kittygram (uBlock Origin)
 ! Description: Redirects Instagram to KittyGram (kg.meowing.de). Backups: KittyGram via Fastside, Imginn.
-! Version: 1.5.0
+! Version: 1.6.0
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT

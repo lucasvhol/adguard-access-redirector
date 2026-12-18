@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - quora (uBlock Origin)
+! Description: Redirects Quora to Quetre via Fastside. Backups: Quetre (vern.cc).
+! Version: 1.6.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/reroute-web-experimental.resources.js in uBO's userResourcesLocation. See README.
+quora.com##+js(reroute-web-experimental, quora)

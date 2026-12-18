@@ -2,7 +2,7 @@
 // @name         Reroute Web - all-in-one
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
 // @author       lucasvhol
-// @version      1.5.0.10500
+// @version      1.5.0.10600
 // @description  Redirects X / Twitter to Xitter; Instagram to Imginn; TikTok to ExportTok; Reddit to Old Reddit; News articles to archive.today (.is). Backups: XCancel, nitter.net, Nitter via Fastside, KittyGram via Fastside, ProxiTok via Fastside, archive.today (.ph), archive.today (.li), archive.today (.md). Choose providers and experimental viewers in Reroute Web settings (userscript menu).
 // @homepageURL  https://github.com/lucasvhol/reroute-web
 // @supportURL   https://github.com/lucasvhol/reroute-web/issues
@@ -56,19 +56,35 @@
 // @match        *://*.bsky.app/*
 // @match        *://*.t.me/*
 // @match        *://*.telegram.me/*
+// @match        *://*.imgur.com/*
+// @match        *://*.quora.com/*
+// @match        *://*.medium.com/*
+// @match        *://*.fandom.com/*
+// @match        *://*.genius.com/*
+// @match        *://*.goodreads.com/*
+// @match        *://*.pixiv.net/*
+// @match        *://*.tenor.com/*
 // @match        *://*.anonyig.com/*
 // @match        *://*.einzzcookie.org/*
 // @match        *://*.peekprofile.com/*
 // @match        *://*.peekvoya.com/*
 // @match        *://*.tikvib.com/*
 // @match        *://*.fastsi.de/*
+// @match        *://*.antifandom.com/*
+// @match        *://*.md.vern.cc/*
 // @match        *://*.pb.bloat.cat/*
+// @match        *://*.qr.vern.cc/*
 // @match        *://*.pinterest.bunk.im/*
 // @match        *://*.pinterest.fsky.io/*
 // @match        *://*.pinless.nadeko.net/*
 // @match        *://*.pinless.pussthecat.org/*
 // @match        *://*.witchsky.app/*
 // @match        *://*.skyview.social/*
+// @match        *://*.dumb.artemislena.eu/*
+// @match        *://*.pixivfe.exozy.me/*
+// @match        *://*.sp.vern.cc/*
+// @match        *://*.biblioreads.eu.org/*
+// @match        *://*.imgur.artemislena.eu/*
 // @match        *://*.imginn.com/*
 // @match        *://*.dumpor.io/*
 // @match        *://*.kg.meowing.de/*
@@ -86,14 +102,22 @@
 // @match        *://*.archive.md/*
 // @connect      old.reddit.com
 // @connect      fastsi.de
+// @connect      antifandom.com
+// @connect      md.vern.cc
 // @connect      pb.bloat.cat
+// @connect      qr.vern.cc
 // @connect      pinterest.bunk.im
 // @connect      pinterest.fsky.io
 // @connect      pinless.nadeko.net
 // @connect      pinless.pussthecat.org
 // @connect      witchsky.app
 // @connect      skyview.social
+// @connect      dumb.artemislena.eu
+// @connect      pixivfe.exozy.me
 // @connect      t.me
+// @connect      sp.vern.cc
+// @connect      biblioreads.eu.org
+// @connect      imgur.artemislena.eu
 // @connect      anonyig.com
 // @connect      imginn.com
 // @connect      dumpor.io
@@ -194,6 +218,30 @@
   "group": "reddit:old"
  },
  {
+  "select": "^https?://([a-z0-9-]+)\\.fandom\\.com/wiki/([^?#]+)([?#].*)?$",
+  "except": [
+   "^https?://(www|community|auth|about|services|static|vignette|support)\\.fandom\\.com/"
+  ],
+  "pattern": "^https?://([a-z0-9-]+)\\.fandom\\.com/wiki/([^?#]+)([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/breezewiki/$1/wiki/$2",
+   "https://antifandom.com/$1/wiki/$2"
+  ],
+  "group": "fandom:fastside"
+ },
+ {
+  "select": "^https?://([a-z0-9-]+)\\.medium\\.com/([A-Za-z0-9-]*-)?([0-9a-f]{10,16})/?([?#].*)?$",
+  "except": [
+   "^https?://(www|link|api|help|policy|glyph|miro|cdn-images-[0-9]+|cdn-static-[0-9]+)\\.medium\\.com/"
+  ],
+  "pattern": "^https?://([a-z0-9-]+)\\.medium\\.com/([A-Za-z0-9-]*-)?([0-9a-f]{10,16})/?([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/scribe/@$1/$2$3",
+   "https://md.vern.cc/@$1/$2$3"
+  ],
+  "group": "medium:fastside"
+ },
+ {
   "select": "^https?://([a-z0-9-]+)\\.tumblr\\.com/(post/([0-9]+(/[A-Za-z0-9-]*)?))?/?([?#].*)?$",
   "except": [
    "^https?://(www|api|assets|static|media|help|embed|safe|px|href|platform)\\.tumblr\\.com/"
@@ -204,6 +252,26 @@
    "https://pb.bloat.cat/$1/$3"
   ],
   "group": "tumblr:fastside"
+ },
+ {
+  "select": "^https?://([a-z]{2})\\.quora\\.com/([A-Za-z0-9%]+(-[A-Za-z0-9%]+)+)(/answers?/[^?#]*)?/?([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://([a-z]{2})\\.quora\\.com/([A-Za-z0-9%]+(-[A-Za-z0-9%]+)+)(/answers?/[^?#]*)?/?([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/quetre/$2?lang=$1",
+   "https://qr.vern.cc/$2?lang=$1"
+  ],
+  "group": "quora:fastside"
+ },
+ {
+  "select": "^https?://([a-z]{2})\\.quora\\.com/(profile|topic|unanswered)/([^/?#]+)/?([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://([a-z]{2})\\.quora\\.com/(profile|topic|unanswered)/([^/?#]+)/?([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/quetre/$2/$3?lang=$1",
+   "https://qr.vern.cc/$2/$3?lang=$1"
+  ],
+  "group": "quora:fastside"
  },
  {
   "select": "^https?://([a-z]{2}\\.|www\\.)?pinterest\\.ca/([A-Za-z0-9_]{3,30})(/([A-Za-z0-9_-]+))?/?([?#].*)?$",
@@ -918,6 +986,56 @@
   "group": "bluesky:witchsky"
  },
  {
+  "select": "^https?://(www\\.)?genius\\.com/([A-Za-z0-9%-]+-lyrics)/?([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://(www\\.)?genius\\.com/([A-Za-z0-9%-]+-lyrics)/?([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/dumb/$2",
+   "https://dumb.artemislena.eu/$2"
+  ],
+  "group": "genius:fastside"
+ },
+ {
+  "select": "^https?://(www\\.)?medium\\.com/(@[A-Za-z0-9._-]+|[a-z0-9-]+)/([A-Za-z0-9-]*-)?([0-9a-f]{10,16})/?([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://(www\\.)?medium\\.com/(@[A-Za-z0-9._-]+|[a-z0-9-]+)/([A-Za-z0-9-]*-)?([0-9a-f]{10,16})/?([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/scribe/$2/$3$4",
+   "https://md.vern.cc/$2/$3$4"
+  ],
+  "group": "medium:fastside"
+ },
+ {
+  "select": "^https?://(www\\.)?pixiv\\.net/([a-z]{2}/)?(artworks|users)/([0-9]+)/?([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://(www\\.)?pixiv\\.net/([a-z]{2}/)?(artworks|users)/([0-9]+)/?([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/pixivfe/$3/$4",
+   "https://pixivfe.exozy.me/$3/$4"
+  ],
+  "group": "pixiv:fastside"
+ },
+ {
+  "select": "^https?://(www\\.)?quora\\.com/([A-Za-z0-9%]+(-[A-Za-z0-9%]+)+)(/answers?/[^?#]*)?/?([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://(www\\.)?quora\\.com/([A-Za-z0-9%]+(-[A-Za-z0-9%]+)+)(/answers?/[^?#]*)?/?([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/quetre/$2",
+   "https://qr.vern.cc/$2"
+  ],
+  "group": "quora:fastside"
+ },
+ {
+  "select": "^https?://(www\\.)?quora\\.com/(profile|topic|unanswered)/([^/?#]+)/?([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://(www\\.)?quora\\.com/(profile|topic|unanswered)/([^/?#]+)/?([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/quetre/$2/$3",
+   "https://qr.vern.cc/$2/$3"
+  ],
+  "group": "quora:fastside"
+ },
+ {
   "select": "^https?://(www\\.)?t\\.me/([A-Za-z][A-Za-z0-9_]{3,31})(/[0-9]+)?/?([?#].*)?$",
   "except": [
    "^https?://([^/]+\\.)?t\\.me/addemoji([^\\w.%-]|$)",
@@ -966,6 +1084,16 @@
    "https://t.me/s/$2$3"
   ],
   "group": "telegram:preview"
+ },
+ {
+  "select": "^https?://(www\\.)?tenor\\.com/([a-z]{2}(-[A-Za-z]{2})?/)?view/([A-Za-z0-9%-]+)/?([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://(www\\.)?tenor\\.com/([a-z]{2}(-[A-Za-z]{2})?/)?view/([A-Za-z0-9%-]+)/?([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/soprano/view/$4",
+   "https://sp.vern.cc/view/$4"
+  ],
+  "group": "tenor:fastside"
  },
  {
   "select": "^https?://(www\\.)?tumblr\\.com/([A-Za-z0-9-]+)(/[0-9]+(/[A-Za-z0-9-]*)?)?/?([?#].*)?$",
@@ -1022,6 +1150,53 @@
    "https://fastsi.de/piped/watch?v=$2"
   ],
   "group": "youtube:fastside"
+ },
+ {
+  "select": "^https?://(www\\.|m\\.)?goodreads\\.com/((book|author|list|shelf)/show|author/list|series|work/(editions|quotes|questions)|genres|quotes)/([^/?#]+)/?([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://(www\\.|m\\.)?goodreads\\.com/((book|author|list|shelf)/show|author/list|series|work/(editions|quotes|questions)|genres|quotes)/([^/?#]+)/?([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/biblioreads/$2/$5",
+   "https://biblioreads.eu.org/$2/$5"
+  ],
+  "group": "goodreads:fastside"
+ },
+ {
+  "select": "^https?://(www\\.|m\\.)?imgur\\.com/((a|gallery|t|user)/[A-Za-z0-9_-]+)/?([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://(www\\.|m\\.)?imgur\\.com/((a|gallery|t|user)/[A-Za-z0-9_-]+)/?([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/rimgo/$2",
+   "https://imgur.artemislena.eu/$2"
+  ],
+  "group": "imgur:fastside"
+ },
+ {
+  "select": "^https?://(www\\.|m\\.)?imgur\\.com/([A-Za-z0-9]{5,8})/?([?#].*)?$",
+  "except": [
+   "^https?://([^/]+\\.)?imgur\\.com/about([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/account([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/apps([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/emerald([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/logout([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/memegen([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/privacy([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/random([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/register([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/removal([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/rules([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/search([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/signin([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/stats([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/upload([^\\w.%-]|$)",
+   "^https?://([^/]+\\.)?imgur\\.com/vidgif([^\\w.%-]|$)"
+  ],
+  "pattern": "^https?://(www\\.|m\\.)?imgur\\.com/([A-Za-z0-9]{5,8})/?([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/rimgo/$2",
+   "https://imgur.artemislena.eu/$2"
+  ],
+  "group": "imgur:fastside"
  },
  {
   "select": "^https?://(www\\.|m\\.)?instagram\\.com/([A-Za-z0-9_.]+)/?([?#].*)?$",
@@ -1775,6 +1950,16 @@
   "group": "twitch:fastside"
  },
  {
+  "select": "^https?://i\\.imgur\\.com/([A-Za-z0-9]{5,8})\\.([A-Za-z0-9]{3,4})([?#].*)?$",
+  "except": [],
+  "pattern": "^https?://i\\.imgur\\.com/([A-Za-z0-9]{5,8})\\.([A-Za-z0-9]{3,4})([?#].*)?$",
+  "replace": [
+   "https://fastsi.de/rimgo/$1.$2",
+   "https://imgur.artemislena.eu/$1.$2"
+  ],
+  "group": "imgur:fastside"
+ },
+ {
   "select": "^https?://([^/]+\\.)?bloomberg\\.com([^\\w.%-]|$)",
   "except": [],
   "pattern": "^http(s?://((www\\.)?bloomberg\\.com/news/articles/[0-9]{4}-[0-9]{2}-[0-9]{2}/[^/?#]+/?))(\\?(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*(&(utm_[\\w-]+|fbclid|gclid|source|igsh|ttclid)=[^&#]*)*)?(#.*)?$",
@@ -2118,6 +2303,102 @@
     "id": "telegram",
     "group": "telegram:preview",
     "name": "Telegram web preview"
+   }
+  ]
+ },
+ {
+  "id": "imgur",
+  "title": "Imgur",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "imgur",
+    "group": "imgur:fastside",
+    "name": "Rimgo via Fastside"
+   }
+  ]
+ },
+ {
+  "id": "quora",
+  "title": "Quora",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "quora",
+    "group": "quora:fastside",
+    "name": "Quetre via Fastside"
+   }
+  ]
+ },
+ {
+  "id": "medium",
+  "title": "Medium",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "medium",
+    "group": "medium:fastside",
+    "name": "Scribe via Fastside"
+   }
+  ]
+ },
+ {
+  "id": "fandom",
+  "title": "Fandom",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "fandom",
+    "group": "fandom:fastside",
+    "name": "BreezeWiki via Fastside"
+   }
+  ]
+ },
+ {
+  "id": "genius",
+  "title": "Genius",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "genius",
+    "group": "genius:fastside",
+    "name": "Dumb via Fastside"
+   }
+  ]
+ },
+ {
+  "id": "goodreads",
+  "title": "Goodreads",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "goodreads",
+    "group": "goodreads:fastside",
+    "name": "BiblioReads via Fastside"
+   }
+  ]
+ },
+ {
+  "id": "pixiv",
+  "title": "Pixiv",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "pixiv",
+    "group": "pixiv:fastside",
+    "name": "PixivFE via Fastside"
+   }
+  ]
+ },
+ {
+  "id": "tenor",
+  "title": "Tenor",
+  "stable": null,
+  "experimental": [
+   {
+    "id": "tenor",
+    "group": "tenor:fastside",
+    "name": "Soprano via Fastside"
    }
   ]
  }

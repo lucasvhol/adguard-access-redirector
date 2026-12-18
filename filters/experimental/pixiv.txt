@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - pixiv
+! Description: Redirects Pixiv to PixivFE via Fastside.
+! Version: 1.6.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/(www\.)?pixiv\.net\/([a-z]{2}\/)?(artworks|users)\/([0-9]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.)?pixiv\.net\/([a-z]{2}\/)?(artworks|users)\/([0-9]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/pixivfe\/\$3\/\$4/

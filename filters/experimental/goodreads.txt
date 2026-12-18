@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - goodreads
+! Description: Redirects Goodreads to BiblioReads via Fastside.
+! Version: 1.6.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/(www\.|m\.)?goodreads\.com\/((book|author|list|shelf)\/show|author\/list|series|work\/(editions|quotes|questions)|genres|quotes)\/([^\/?#]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?goodreads\.com\/((book|author|list|shelf)\/show|author\/list|series|work\/(editions|quotes|questions)|genres|quotes)\/([^\/?#]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/biblioreads\/\$2\/\$5/

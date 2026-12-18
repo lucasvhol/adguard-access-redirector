@@ -1,0 +1,26 @@
+! Title: Reroute Web (experimental) - imgur
+! Description: Redirects Imgur to Rimgo via Fastside.
+! Version: 1.6.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/(www\.|m\.)?imgur\.com\/((a|gallery|t|user)\/[A-Za-z0-9_-]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/((a|gallery|t|user)\/[A-Za-z0-9_-]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5,8})\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/about^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/account^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/apps^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/emerald^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/logout^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/memegen^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/privacy^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/random^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/register^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/removal^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/rules^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/search^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/signin^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/stats^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/upload^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+@@||imgur.com/vidgif^$urltransform=/^https?:\/\/(www\.|m\.)?imgur\.com\/([A-Za-z0-9]{5\,8})\/?([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$2/
+/^https?:\/\/i\.imgur\.com\/([A-Za-z0-9]{5,8})\.([A-Za-z0-9]{3,4})([?#].*)?$/$urltransform=/^https?:\/\/i\.imgur\.com\/([A-Za-z0-9]{5\,8})\.([A-Za-z0-9]{3\,4})([?#].*)?\$/https:\/\/fastsi.de\/rimgo\/\$1.\$2/
