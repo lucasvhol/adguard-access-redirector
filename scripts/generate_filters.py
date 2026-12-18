@@ -35,7 +35,7 @@ UBO_EXPERIMENTAL_RESOURCES = UBO / EXPERIMENTAL_DIR / "reroute-web-experimental.
 UBO_EXPERIMENTAL_SCRIPTLET = "reroute-web-experimental.js"
 ENGINE = ROOT / "scripts" / "redirect_engine.js"
 HANDOFF = ROOT / "scripts" / "handoff.js"
-TOGGLES = ROOT / "scripts" / "toggles.js"
+SETTINGS = ROOT / "scripts" / "settings.js"
 HOMEPAGE = "https://github.com/lucasvhol/reroute-web"
 RAW = "https://raw.githubusercontent.com/lucasvhol/reroute-web/main"
 
@@ -269,7 +269,6 @@ def has_toggles(filter_def: dict) -> bool:
 
 def experimental_toggles() -> list[dict]:
     """One toggle per single-provider experimental list, in config order."""
-    stable = load_config()["platforms"]
     toggles = []
     for filter_def in all_filters():
         if not is_experimental(filter_def) or len(filter_def["parts"]) != 1:
@@ -277,12 +276,10 @@ def experimental_toggles() -> list[dict]:
         (platform_id, provider_id), = filter_def["parts"]
         toggle = {
             "id": filter_def["name"],
-            "label": f"{platforms()[platform_id]['title']} to {provider(platform_id, provider_id)['name']}",
+            "name": provider(platform_id, provider_id)["name"],
             "platform": platform_id,
             "group": f"{platform_id}:{provider_id}",
         }
-        if platform_id in stable:
-            toggle["replaces"] = platforms()[platform_id]["title"]
         toggles.append(toggle)
     return toggles
 
@@ -295,18 +292,36 @@ def with_toggles(filter_def: dict) -> dict:
     return {**filter_def, "parts": [*filter_def["parts"], *extra]}
 
 
+def settings_platforms(filter_def: dict) -> list[dict]:
+    """Rows of the settings panel: stable platforms in config order, then experimental-only platforms.
+
+    Each row offers "off", the platform's stable provider (if any) and its experimental viewers.
+    """
+    stable = {p: {"group": f"{p}:{v}", "name": provider(p, v)["name"]} for p, v in filter_def["parts"]}
+    assert len(stable) == len(filter_def["parts"]), "settings need one stable provider per platform"
+    toggles = experimental_toggles()
+    order = dict.fromkeys([*stable, *(t["platform"] for t in toggles)])
+    return [
+        {
+            "id": platform_id,
+            "title": platforms()[platform_id]["title"],
+            "stable": stable.get(platform_id),
+            "experimental": [
+                {"id": t["id"], "group": t["group"], "name": t["name"]} for t in toggles if t["platform"] == platform_id
+            ],
+        }
+        for platform_id in order
+    ]
+
+
 def toggle_rules_code(filter_def: dict) -> str:
-    """JS expression for the engine's rule list: every candidate rule, filtered by the enabled toggles."""
+    """JS expression for the engine's rule list: every candidate rule, filtered by the panel's settings."""
     parts = with_toggles(filter_def)["parts"]
     tagged = [(rule, f"{p}:{v}") for p, v in parts for rule in build_rules(p, v)]
     tagged.sort(key=lambda item: next(item[0].lines()))
     rules = [{**script_rule(rule), "group": group} for rule, group in tagged]
-    stable = [
-        {"group": f"{p}:{v}", "label": f"{platforms()[p]['title']} to {provider(p, v)['name']}"}
-        for p, v in filter_def["parts"]
-    ]
-    code = TOGGLES.read_text(encoding="utf-8").rstrip("\n")
-    for marker, value in (("RULES", rules), ("STABLE", stable), ("TOGGLES", experimental_toggles())):
+    code = SETTINGS.read_text(encoding="utf-8").rstrip("\n")
+    for marker, value in (("RULES", rules), ("PLATFORMS", settings_platforms(filter_def))):
         code = code.replace(f"/*{marker}*/[]", json.dumps(value, indent=1, ensure_ascii=False))
     return code
 
@@ -354,7 +369,7 @@ def describe_fallbacks(filter_def: dict) -> str:
 
 
 def menu_match_patterns(filter_def: dict) -> list[str]:
-    """Source hosts plus every provider host, so the toggle menu is also reachable after a redirect.
+    """Source hosts plus every provider host, so the settings menu is also reachable after a redirect.
 
     On a provider's page no rule selects the URL, so the script only registers its menu there.
     """
@@ -391,7 +406,7 @@ def render_userscript(filter_def: dict) -> str:
         grants, connects = ["none"], []
     if toggles:
         grants = [g for g in grants if g != "none"] + ["GM_getValue", "GM_setValue", "GM_registerMenuCommand"]
-    extra = " Experimental viewers can be enabled from the userscript menu." if toggles else ""
+    extra = " Choose providers and experimental viewers in Reroute Web settings (userscript menu)." if toggles else ""
     patterns = menu_match_patterns(every) if toggles else match_patterns(every)
     header = [
         "// ==UserScript==",

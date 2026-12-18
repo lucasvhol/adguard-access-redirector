@@ -1,6 +1,6 @@
 ! Title: Reroute Web - archive
 ! Description: Redirects News articles to archive.today (.is).
-! Version: 1.4.1
+! Version: 1.5.0
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT

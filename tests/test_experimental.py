@@ -375,47 +375,79 @@ def test_pyproject_tracks_stable_version_only():
     assert pyproject["project"]["version"] == load_config()["version"]
 
 
-# ------------------------------------------------- all-in-one userscript toggles
+# ------------------------------------------------- all-in-one userscript settings
 
-TOGGLE_RUNNER = r"""
+# A tiny DOM: enough for the settings panel, which is built with createElement and properties only.
+SETTINGS_RUNNER = r"""
 const vm = require('node:vm');
 const fs = require('node:fs');
-const { script, cases, click, confirmed, referrer } = JSON.parse(fs.readFileSync(0, 'utf8'));
+const { script, cases, steps, confirmed, referrer } = JSON.parse(fs.readFileSync(0, 'utf8'));
+class Element {
+  constructor(tag) { Object.assign(this, { tag, children: [], listeners: {}, attributes: {}, parent: null, value: '' }); }
+  append(...nodes) { for (const node of nodes) { node.parent = this; this.children.push(node); } }
+  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  attachShadow() { this.shadow = new Element('#shadow-root'); this.shadow.parent = this; return this.shadow; }
+  remove() { if (this.parent) this.parent.children = this.parent.children.filter(node => node !== this); this.parent = null; }
+  focus() {}
+  fire(type, init = {}) {
+    // Bubbles up to the shadow root's children, like the real event path the panel relies on.
+    for (let node = this; node && node.tag !== '#shadow-root'; node = node.parent) {
+      for (const fn of node.listeners[type] ?? []) fn({ type, target: this, ...init });
+    }
+  }
+  *walk() { yield this; for (const node of [...(this.shadow ? [this.shadow] : []), ...this.children]) yield* node.walk(); }
+}
 const results = cases.map(([enabled, url, off = []]) => {
   let target = url;
   let stored = enabled;
   let disabled = off;
   let reloaded = false;
+  const warnings = [];
   const menu = [];
+  const body = new Element('body');
+  const document = { referrer, addEventListener() {}, createElement: tag => new Element(tag), body, documentElement: new Element('html') };
   const location = { href: url, replace: next => { target = next; }, assign: next => { target = next; },
     reload: () => { reloaded = true; } };
   vm.runInNewContext(script, {
-    location, history: {}, window: { addEventListener() {} }, document: { referrer, addEventListener() {} },
+    location, history: {}, window: { addEventListener() {} }, document,
     GM_getValue: (key, fallback) => ({ experimental: stored, disabled }[key] ?? fallback),
     GM_setValue: (key, value) => { if (key === 'disabled') disabled = value; else stored = value; },
     GM_registerMenuCommand: (label, fn) => menu.push([label, fn]),
-    confirm: () => confirmed,
+    confirm: text => { warnings.push(text); return confirmed; },
   });
-  if (click !== null) menu[click][1]();
-  return { target, stored, disabled, reloaded, menu: menu.map(([label]) => label) };
+  const nodes = () => [...body.walk()];
+  for (const [action, name, value] of steps) {
+    if (action === 'menu') menu[0][1]();
+    if (action === 'pick') {
+      const select = nodes().find(node => node.tag === 'select' && node.name === name);
+      select.value = value;
+      select.fire('change');
+    }
+    if (action === 'click') nodes().find(node => node.tag === 'button' && node.textContent === name).fire('click');
+    if (action === 'key') nodes().find(node => node.tag === 'select').fire('keydown', { key: name });
+  }
+  const panel = Object.fromEntries(nodes().filter(node => node.tag === 'select').map(node => [node.name, node.value]));
+  return { target, stored, disabled, reloaded, warnings, panel, menu: menu.map(([label]) => label) };
 });
 process.stdout.write(JSON.stringify(results));
 """
 
 ALL_IN_ONE = USERSCRIPTS / "all-in-one.user.js"
 TOGGLE_IDS = [t["id"] for t in experimental_toggles()]
-STABLE_PLATFORMS = [p for p, _ in next(f for f in load_config()["filters"] if f["name"] == "all-in-one")["parts"]]
-MENU = len(STABLE_PLATFORMS) + len(TOGGLE_IDS)
+STABLE_PARTS = next(f for f in load_config()["filters"] if f["name"] == "all-in-one")["parts"]
+STABLE_PLATFORMS = [p for p, _ in STABLE_PARTS]
+MENU = ["\u2699 Reroute Web settings"]
 
 
-def toggle_item(name: str) -> int:
-    return len(STABLE_PLATFORMS) + TOGGLE_IDS.index(name)
+def run_all_in_one(cases: list[tuple], steps: list[list] = (), confirmed: bool = True, referrer: str = "") -> list[dict]:
+    """Runs the all-in-one userscript per (enabled viewers, url, disabled platforms) case.
 
-
-def run_all_in_one(cases: list[tuple], click: int | None = None, confirmed: bool = True, referrer: str = "") -> list[dict]:
-    """`click` is an index into the menu: stable platforms first, then experimental toggles."""
-    payload = {"script": ALL_IN_ONE.read_text(), "cases": cases, "click": click, "confirmed": confirmed, "referrer": referrer}
-    completed = subprocess.run([NODE, "-e", TOGGLE_RUNNER], input=json.dumps(payload), capture_output=True, text=True, check=True)
+    `steps` drive the settings panel: ["menu"] opens it, ["pick", platform, group] changes a drop-down,
+    ["click", button text] presses a button and ["key", key] sends a key press.
+    """
+    payload = {"script": ALL_IN_ONE.read_text(), "cases": cases, "steps": list(steps), "confirmed": confirmed, "referrer": referrer}
+    completed = subprocess.run([NODE, "-e", SETTINGS_RUNNER], input=json.dumps(payload), capture_output=True, text=True, check=True)
     return json.loads(completed.stdout)
 
 
@@ -429,6 +461,13 @@ def test_toggles_cover_every_single_provider_experimental_list():
     for grant in ("GM_getValue", "GM_setValue", "GM_registerMenuCommand"):
         assert f"// @grant        {grant}\n" in header
     assert re.search(r"// @version      \d+\.\d+\.\d+\.\d+\n", header)
+
+
+def test_settings_script_avoids_html_parsing():
+    """X and YouTube enforce Trusted Types, so the panel must never assign HTML strings."""
+    lines = (ROOT / "scripts" / "settings.js").read_text().splitlines()
+    code = "\n".join(line for line in lines if not line.lstrip().startswith("//"))
+    assert not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write", code)
 
 
 @needs_node
@@ -462,17 +501,41 @@ def test_experimental_provider_replaces_stable_provider_of_its_platform():
 
 
 @needs_node
-def test_menu_enables_after_warning_and_keeps_one_provider_per_platform():
-    sotwe = toggle_item("twitter-sotwe")
-    [declined] = run_all_in_one([(["twitter-twstalker"], "https://x.com/home")], click=sotwe, confirmed=False)
-    assert declined["stored"] == ["twitter-twstalker"] and not declined["reloaded"]
-    assert len(declined["menu"]) == MENU
-    assert declined["menu"][toggle_item("twitter-twstalker")].startswith("\u2611 Experimental: ")
-    assert declined["menu"][sotwe].startswith("\u2610 Experimental: ")
-    [accepted] = run_all_in_one([(["twitter-twstalker", "youtube"], "https://x.com/home")], click=sotwe)
+def test_menu_has_a_single_settings_entry_and_panel_shows_current_choices():
+    [result] = run_all_in_one([(["twitter-sotwe", "youtube"], "https://x.com/home", ["reddit"])], steps=[["menu"]])
+    assert result["menu"] == MENU
+    expected = {p: f"{p}:{v}" for p, v in STABLE_PARTS} | {"twitter": "twitter:sotwe", "reddit": "", "youtube": "youtube:fastside"}
+    platforms_in_panel = list(dict.fromkeys([*STABLE_PLATFORMS, *(t["platform"] for t in experimental_toggles())]))
+    assert list(result["panel"]) == platforms_in_panel
+    assert result["panel"] == {p: expected.get(p, "") for p in platforms_in_panel}
+    # Opening the panel changes nothing until it is saved.
+    assert not result["reloaded"] and result["stored"] == ["twitter-sotwe", "youtube"]
+
+
+@needs_node
+def test_panel_enables_experimental_viewer_after_warning_and_keeps_one_per_platform():
+    pick_sotwe = [["menu"], ["pick", "twitter", "twitter:sotwe"]]
+    [declined] = run_all_in_one([(["twitter-twstalker"], "https://x.com/home")], steps=[*pick_sotwe, ["click", "Save & reload"]], confirmed=False)
+    assert len(declined["warnings"]) == 1 and "replaces the stable Xitter redirect" in declined["warnings"][0]
+    assert declined["panel"]["twitter"] == "twitter:twstalker"
+    assert declined["stored"] == ["twitter-twstalker"] and declined["reloaded"]
+    [accepted] = run_all_in_one([(["twitter-twstalker", "youtube"], "https://x.com/home")], steps=[*pick_sotwe, ["click", "Save & reload"]])
     assert sorted(accepted["stored"]) == ["twitter-sotwe", "youtube"] and accepted["reloaded"]
-    [disabled] = run_all_in_one([(["youtube"], "https://x.com/home")], click=toggle_item("youtube"), confirmed=False)
-    assert disabled["stored"] == [] and disabled["reloaded"]
+    # An experimental-only platform has no stable provider to replace; switching a viewer off needs no warning.
+    [new] = run_all_in_one([([], "https://x.com/home")], steps=[["menu"], ["pick", "bluesky", "bluesky:witchsky"], ["click", "Save & reload"]])
+    assert new["stored"] == ["bluesky"] and "replaces" not in new["warnings"][0]
+    [off] = run_all_in_one([(["youtube"], "https://x.com/home")], steps=[["menu"], ["pick", "youtube", ""], ["click", "Save & reload"]], confirmed=False)
+    assert off["stored"] == [] and off["disabled"] == [] and not off["warnings"]
+
+
+@needs_node
+def test_panel_cancel_escape_and_defaults():
+    pick = [["menu"], ["pick", "reddit", ""]]
+    for close in (["click", "Cancel"], ["click", "\u2715"], ["key", "Escape"]):
+        [closed] = run_all_in_one([([], "https://x.com/home")], steps=[*pick, close])
+        assert not closed["reloaded"] and closed["panel"] == {} and closed["disabled"] == []
+    [reset] = run_all_in_one([(["twitter-sotwe", "youtube"], "https://x.com/home", ["reddit"])], steps=[["menu"], ["click", "Defaults"], ["click", "Save & reload"]])
+    assert reset["stored"] == [] and reset["disabled"] == [] and reset["reloaded"]
 
 
 @needs_node
@@ -492,12 +555,11 @@ def test_menu_is_reachable_on_provider_pages_after_a_redirect():
     for enabled in ([], TOGGLE_IDS):
         results = run_all_in_one([(enabled, url) for url in urls])
         assert [r["target"] for r in results] == urls
-        assert all(len(r["menu"]) == MENU for r in results)
+        assert all(r["menu"] == MENU for r in results)
 
 
 @needs_node
-def test_stable_platforms_can_be_switched_off_from_the_menu():
-    reddit = STABLE_PLATFORMS.index("reddit")
+def test_stable_platforms_can_be_switched_off_from_the_panel():
     results = run_all_in_one([
         ([], "https://www.reddit.com/r/python/", ["reddit"]),
         ([], "https://x.com/nasa", ["tiktok"]),
@@ -505,12 +567,10 @@ def test_stable_platforms_can_be_switched_off_from_the_menu():
         (["twitter-sotwe"], "https://x.com/nasa", ["twitter"]),
     ])
     assert [r["target"] for r in results] == ["https://www.reddit.com/r/python/", "https://xitter.cf/nasa", "https://www.sotwe.com/nasa"]
-    assert results[0]["menu"][reddit] == "\u2610 Reddit to Old Reddit"
-    assert results[1]["menu"][reddit] == "\u2611 Reddit to Old Reddit"
     # Switching off needs no warning; switching back on clears it.
-    [off] = run_all_in_one([([], "https://x.com/home")], click=reddit, confirmed=False)
-    assert off["disabled"] == ["reddit"] and off["reloaded"]
-    [on] = run_all_in_one([([], "https://x.com/home", ["reddit", "tiktok"])], click=reddit, confirmed=False)
+    [off] = run_all_in_one([([], "https://x.com/home")], steps=[["menu"], ["pick", "reddit", ""], ["click", "Save & reload"]], confirmed=False)
+    assert off["disabled"] == ["reddit"] and off["reloaded"] and not off["warnings"]
+    [on] = run_all_in_one([([], "https://x.com/home", ["reddit", "tiktok"])], steps=[["menu"], ["pick", "reddit", "reddit:old"], ["click", "Save & reload"]])
     assert on["disabled"] == ["tiktok"] and on["reloaded"]
 
 
