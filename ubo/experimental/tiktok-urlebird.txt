@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - tiktok-urlebird (uBlock Origin)
+! Description: Redirects TikTok to Urlebird. Backups: ExportTok.
+! Version: 1.5.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/reroute-web-experimental.resources.js in uBO's userResourcesLocation. See README.
+tiktok.com##+js(reroute-web-experimental, tiktok-urlebird)

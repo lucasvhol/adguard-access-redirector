@@ -1,0 +1,10 @@
+! Title: Reroute Web (experimental) - tiktok-urlebird
+! Description: Redirects TikTok to Urlebird.
+! Version: 1.5.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/(video|photo)\/([0-9]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/(video|photo)\/([0-9]+)\/?([?#].*)?\$/https:\/\/urlebird.com\/video\/\$4\//
+/^https?:\/\/(www\.|m\.)?tiktok\.com\/@\/(video|photo)\/([0-9]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?tiktok\.com\/@\/(video|photo)\/([0-9]+)\/?([?#].*)?\$/https:\/\/urlebird.com\/video\/\$3\//
+/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.|m\.)?tiktok\.com\/@([\w.-]+)\/?([?#].*)?\$/https:\/\/urlebird.com\/user\/\$2\//
