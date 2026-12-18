@@ -2,7 +2,7 @@
 // @name         Reroute Web (experimental) - instagram-dumpor
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
 // @author       lucasvhol
-// @version      1.5.0
+// @version      1.6.0
 // @description  Redirects Instagram to Dumpor. Backups: Imginn.
 // @homepageURL  https://github.com/lucasvhol/reroute-web
 // @supportURL   https://github.com/lucasvhol/reroute-web/issues

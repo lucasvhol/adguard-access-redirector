@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - tenor
+! Description: Redirects Tenor to Soprano via Fastside.
+! Version: 1.6.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/(www\.)?tenor\.com\/([a-z]{2}(-[A-Za-z]{2})?\/)?view\/([A-Za-z0-9%-]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.)?tenor\.com\/([a-z]{2}(-[A-Za-z]{2})?\/)?view\/([A-Za-z0-9%-]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/soprano\/view\/\$4/

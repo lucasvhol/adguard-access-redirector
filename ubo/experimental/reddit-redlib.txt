@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - reddit-redlib (uBlock Origin)
+! Description: Redirects Reddit to Redlib (direct instances). Backups: Redlib (redlib.reallyaweso.me), Redlib (redlib.r4fo.com), Redlib (redlib.cow.rip), Redlib (redlib.nadeko.net), Redlib (redlib.privadency.com), Redlib (redlib.tiekoetter.com), Redlib (redlib.hbubli.cc), Redlib (redlib.utilibre.org), Redlib (reddit.jeremyh.xyz).
+! Version: 1.6.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/reroute-web-experimental.resources.js in uBO's userResourcesLocation. See README.
+reddit.com##+js(reroute-web-experimental, reddit-redlib)

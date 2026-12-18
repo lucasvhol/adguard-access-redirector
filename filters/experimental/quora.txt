@@ -1,0 +1,11 @@
+! Title: Reroute Web (experimental) - quora
+! Description: Redirects Quora to Quetre via Fastside.
+! Version: 1.6.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/(www\.)?quora\.com\/([A-Za-z0-9%]+(-[A-Za-z0-9%]+)+)(\/answers?\/[^?#]*)?\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.)?quora\.com\/([A-Za-z0-9%]+(-[A-Za-z0-9%]+)+)(\/answers?\/[^?#]*)?\/?([?#].*)?\$/https:\/\/fastsi.de\/quetre\/\$2/
+/^https?:\/\/(www\.)?quora\.com\/(profile|topic|unanswered)\/([^\/?#]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.)?quora\.com\/(profile|topic|unanswered)\/([^\/?#]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/quetre\/\$2\/\$3/
+/^https?:\/\/([a-z]{2})\.quora\.com\/([A-Za-z0-9%]+(-[A-Za-z0-9%]+)+)(\/answers?\/[^?#]*)?\/?([?#].*)?$/$urltransform=/^https?:\/\/([a-z]{2})\.quora\.com\/([A-Za-z0-9%]+(-[A-Za-z0-9%]+)+)(\/answers?\/[^?#]*)?\/?([?#].*)?\$/https:\/\/fastsi.de\/quetre\/\$2?lang=\$1/
+/^https?:\/\/([a-z]{2})\.quora\.com\/(profile|topic|unanswered)\/([^\/?#]+)\/?([?#].*)?$/$urltransform=/^https?:\/\/([a-z]{2})\.quora\.com\/(profile|topic|unanswered)\/([^\/?#]+)\/?([?#].*)?\$/https:\/\/fastsi.de\/quetre\/\$2\/\$3?lang=\$1/

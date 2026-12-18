@@ -2,7 +2,7 @@
 // @name         Reroute Web (experimental) - new-platforms
 // @namespace    https://github.com/lucasvhol/adguard-access-redirector
 // @author       lucasvhol
-// @version      1.5.0
+// @version      1.6.0
 // @description  Redirects Facebook to PeekVoya; Pinterest to Pinless; Tumblr to PriviBlur via Fastside; Twitch to SafeTwitch via Fastside; Bluesky to WitchSky; Telegram to Telegram web preview. Backups: Pinless (fsky.io), Pinless (nadeko.net), Pinless (pussthecat.org), PriviBlur (bloat.cat), Twineo (drgns.space), Skyview.
 // @homepageURL  https://github.com/lucasvhol/reroute-web
 // @supportURL   https://github.com/lucasvhol/reroute-web/issues

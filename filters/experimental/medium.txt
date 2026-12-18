@@ -1,0 +1,10 @@
+! Title: Reroute Web (experimental) - medium
+! Description: Redirects Medium to Scribe via Fastside.
+! Version: 1.6.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/(www\.)?medium\.com\/(@[A-Za-z0-9._-]+|[a-z0-9-]+)\/([A-Za-z0-9-]*-)?([0-9a-f]{10,16})\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.)?medium\.com\/(@[A-Za-z0-9._-]+|[a-z0-9-]+)\/([A-Za-z0-9-]*-)?([0-9a-f]{10\,16})\/?([?#].*)?\$/https:\/\/fastsi.de\/scribe\/\$2\/\$3\$4/
+/^https?:\/\/([a-z0-9-]+)\.medium\.com\/([A-Za-z0-9-]*-)?([0-9a-f]{10,16})\/?([?#].*)?$/$urltransform=/^https?:\/\/([a-z0-9-]+)\.medium\.com\/([A-Za-z0-9-]*-)?([0-9a-f]{10\,16})\/?([?#].*)?\$/https:\/\/fastsi.de\/scribe\/@\$1\/\$2\$3/
+@@/^https?:\/\/(www|link|api|help|policy|glyph|miro|cdn-images-[0-9]+|cdn-static-[0-9]+)\.medium\.com\//$urltransform=/^https?:\/\/([a-z0-9-]+)\.medium\.com\/([A-Za-z0-9-]*-)?([0-9a-f]{10\,16})\/?([?#].*)?\$/https:\/\/fastsi.de\/scribe\/@\$1\/\$2\$3/

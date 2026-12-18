@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - genius
+! Description: Redirects Genius to Dumb via Fastside.
+! Version: 1.6.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Trusted filter required. See README.
+/^https?:\/\/(www\.)?genius\.com\/([A-Za-z0-9%-]+-lyrics)\/?([?#].*)?$/$urltransform=/^https?:\/\/(www\.)?genius\.com\/([A-Za-z0-9%-]+-lyrics)\/?([?#].*)?\$/https:\/\/fastsi.de\/dumb\/\$2/

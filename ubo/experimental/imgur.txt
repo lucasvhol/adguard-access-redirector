@@ -1,0 +1,8 @@
+! Title: Reroute Web (experimental) - imgur (uBlock Origin)
+! Description: Redirects Imgur to Rimgo via Fastside. Backups: Rimgo (artemislena.eu).
+! Version: 1.6.0
+! Expires: 1 day
+! Homepage: https://github.com/lucasvhol/reroute-web
+! License: MIT
+! Needs https://raw.githubusercontent.com/lucasvhol/reroute-web/main/ubo/experimental/reroute-web-experimental.resources.js in uBO's userResourcesLocation. See README.
+imgur.com##+js(reroute-web-experimental, imgur)
