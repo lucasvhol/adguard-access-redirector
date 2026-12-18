@@ -369,9 +369,10 @@ def describe_fallbacks(filter_def: dict) -> str:
 
 
 def menu_match_patterns(filter_def: dict) -> list[str]:
-    """Source hosts plus every provider host, so the settings menu is also reachable after a redirect.
+    """Source hosts plus every provider host, so the script also runs after a redirect.
 
-    On a provider's page no rule selects the URL, so the script only registers its menu there.
+    On a provider's page no rule selects the URL, so the script only registers its menu there and
+    checks whether the page it landed on is an error page.
     """
     covered = script_hosts(filter_def)
     extra = [
@@ -398,16 +399,20 @@ def render_userscript(filter_def: dict) -> str:
     url = f"{RAW}/userscripts/{subdir(filter_def)}{name}.user.js"
     toggles = has_toggles(filter_def)
     every = with_toggles(filter_def)
-    if has_fallbacks(every):
-        # The cross-origin request API reads a provider's status code despite the page's CSP.
-        grants = ["GM.xmlHttpRequest", "GM_xmlhttpRequest"]
+    fallbacks = has_fallbacks(every)
+    if fallbacks:
+        # The cross-origin request API reads a provider's status code despite the page's CSP, and the
+        # shared storage carries the alternatives still to try to the provider's page.
+        grants = ["GM.xmlHttpRequest", "GM_xmlhttpRequest", "GM_getValue", "GM_setValue"]
         connects = provider_hosts(every)
     else:
         grants, connects = ["none"], []
     if toggles:
-        grants = [g for g in grants if g != "none"] + ["GM_getValue", "GM_setValue", "GM_registerMenuCommand"]
+        grants = [g for g in grants if g != "none"]
+        grants += [g for g in ("GM_getValue", "GM_setValue", "GM_registerMenuCommand") if g not in grants]
     extra = " Choose providers and experimental viewers in Reroute Web settings (userscript menu)." if toggles else ""
-    patterns = menu_match_patterns(every) if toggles else match_patterns(every)
+    # With fallbacks the script also runs on provider pages, to move on from one that shows an error.
+    patterns = menu_match_patterns(every) if toggles or fallbacks else match_patterns(every)
     header = [
         "// ==UserScript==",
         f"// @name         {title(filter_def)}",

@@ -257,7 +257,16 @@ AdGuard uses native `$urltransform` rules for URL rewriting (with trusted JavaSc
 
 ### Provider fallback
 
-The primary provider is tried first in userscripts and uBlock Origin. If its homepage is unreachable, the next applicable provider is tried. If none is available, the original page is retained.
+Userscripts and uBlock Origin check every applicable provider's home page at the same time (the visited URL is not sent) and go to the first one in order that answers, without waiting for slower ones further down the list. Answers are cached for a while, so repeat visits leave at once. If none is available, the original page is retained.
+
+Userscripts with backups also run on the providers' pages. When the page you land on shows a server error, a rate limit or a missing page (an HTTP 5xx, 429, 404 or 410 status, or a short page that says so, such as Imginn's "Server error, please try again later"), the script moves on to the next provider, and after the last one goes back to the original page and leaves it alone. This needs the manager's shared storage, so it is not available in uBlock Origin.
+
+In the all-in-one userscript, **⚙ Reroute Web settings → When an alternative is down** changes this for every site:
+
+| Option | Choices |
+|---|---|
+| Fallback | **Try all alternatives**, then the original page (default) · **Main alternative only**, then the original page · **No checks**: redirect straight to the main alternative (fastest, like AdGuard) |
+| Wait for an answer | Fast (1.5 s) · Normal (2.5 s, default) · Patient (5 s) |
 
 | Provider | Backups, in order |
 |---|---|
@@ -310,7 +319,7 @@ Verify that your URL is covered in [Supported URLs](#supported-urls), and that e
 <details>
 <summary><b>The alternative site is down or displays an error.</b></summary>
 
-Switch to a matching alternate subscription in the catalog, especially when using AdGuard. If Fastside itself is unavailable, switch to a direct provider. Try archive.ph when archive.is is unreachable. Automatic backups check reachability, not whether an individual post can be retrieved.
+Switch to a matching alternate subscription in the catalog, especially when using AdGuard. If Fastside itself is unavailable, switch to a direct provider. Try archive.ph when archive.is is unreachable. Userscripts move on to the next provider when a page shows an error; uBlock Origin only checks that a provider answers.
 
 </details>
 
