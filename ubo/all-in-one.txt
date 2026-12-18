@@ -1,6 +1,6 @@
 ! Title: Reroute Web - all-in-one (uBlock Origin)
 ! Description: Redirects X / Twitter to Xitter; Instagram to Imginn; TikTok to ExportTok; Reddit to Old Reddit; News articles to archive.today (.is). Backups: XCancel, nitter.net, Nitter via Fastside, KittyGram via Fastside, ProxiTok via Fastside, archive.today (.ph), archive.today (.li), archive.today (.md).
-! Version: 1.5.0
+! Version: 1.6.0
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT

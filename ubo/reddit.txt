@@ -1,6 +1,6 @@
 ! Title: Reroute Web - reddit (uBlock Origin)
 ! Description: Redirects Reddit to Old Reddit.
-! Version: 1.5.0
+! Version: 1.6.0
 ! Expires: 1 day
 ! Homepage: https://github.com/lucasvhol/reroute-web
 ! License: MIT

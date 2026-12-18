@@ -461,7 +461,8 @@ class Element {
   }
   *walk() { yield this; for (const node of [...(this.shadow ? [this.shadow] : []), ...this.children]) yield* node.walk(); }
 }
-const results = cases.map(([enabled, url, off = []]) => {
+const results = cases.map(([enabled, url, off = [], saved = {}]) => {
+  const gm = { ...saved };
   let target = url;
   let stored = enabled;
   let disabled = off;
@@ -474,8 +475,12 @@ const results = cases.map(([enabled, url, off = []]) => {
     reload: () => { reloaded = true; } };
   vm.runInNewContext(script, {
     location, history: {}, window: { addEventListener() {} }, document,
-    GM_getValue: (key, fallback) => ({ experimental: stored, disabled }[key] ?? fallback),
-    GM_setValue: (key, value) => { if (key === 'disabled') disabled = value; else stored = value; },
+    GM_getValue: (key, fallback) => ({ ...gm, experimental: stored, disabled }[key] ?? fallback),
+    GM_setValue: (key, value) => {
+      if (key === 'disabled') disabled = value;
+      else if (key === 'experimental') stored = value;
+      else gm[key] = value;
+    },
     GM_registerMenuCommand: (label, fn) => menu.push([label, fn]),
     confirm: text => { warnings.push(text); return confirmed; },
   });
@@ -491,7 +496,7 @@ const results = cases.map(([enabled, url, off = []]) => {
     if (action === 'key') nodes().find(node => node.tag === 'select').fire('keydown', { key: name });
   }
   const panel = Object.fromEntries(nodes().filter(node => node.tag === 'select').map(node => [node.name, node.value]));
-  return { target, stored, disabled, reloaded, warnings, panel, menu: menu.map(([label]) => label) };
+  return { target, stored, disabled, fallback: gm.fallback ?? null, reloaded, warnings, panel, menu: menu.map(([label]) => label) };
 });
 process.stdout.write(JSON.stringify(results));
 """
@@ -569,8 +574,8 @@ def test_menu_has_a_single_settings_entry_and_panel_shows_current_choices():
     assert result["menu"] == MENU
     expected = {p: f"{p}:{v}" for p, v in STABLE_PARTS} | {"twitter": "twitter:sotwe", "reddit": "", "youtube": "youtube:fastside"}
     platforms_in_panel = list(dict.fromkeys([*STABLE_PLATFORMS, *(t["platform"] for t in experimental_toggles())]))
-    assert list(result["panel"]) == platforms_in_panel
-    assert result["panel"] == {p: expected.get(p, "") for p in platforms_in_panel}
+    assert list(result["panel"]) == [*platforms_in_panel, "fallback-mode", "fallback-timeout"]
+    assert result["panel"] == {p: expected.get(p, "") for p in platforms_in_panel} | FALLBACK_DEFAULTS
     # Opening the panel changes nothing until it is saved.
     assert not result["reloaded"] and result["stored"] == ["twitter-sotwe", "youtube"]
 
@@ -596,9 +601,25 @@ def test_panel_cancel_escape_and_defaults():
     pick = [["menu"], ["pick", "reddit", ""]]
     for close in (["click", "Cancel"], ["click", "\u2715"], ["key", "Escape"]):
         [closed] = run_all_in_one([([], "https://x.com/home")], steps=[*pick, close])
-        assert not closed["reloaded"] and closed["panel"] == {} and closed["disabled"] == []
+        assert not closed["reloaded"] and closed["panel"] == {} and closed["disabled"] == [] and closed["fallback"] is None
     [reset] = run_all_in_one([(["twitter-sotwe", "youtube"], "https://x.com/home", ["reddit"])], steps=[["menu"], ["click", "Defaults"], ["click", "Save & reload"]])
     assert reset["stored"] == [] and reset["disabled"] == [] and reset["reloaded"]
+    assert reset["fallback"] == {"mode": "all", "timeout": 2500}
+
+
+FALLBACK_DEFAULTS = {"fallback-mode": "all", "fallback-timeout": "2500"}
+
+
+@needs_node
+def test_panel_saves_fallback_options():
+    steps = [["menu"], ["pick", "fallback-mode", "primary"], ["pick", "fallback-timeout", "1500"], ["click", "Save & reload"]]
+    [saved] = run_all_in_one([([], "https://x.com/home")], steps=steps)
+    assert saved["fallback"] == {"mode": "primary", "timeout": 1500} and saved["reloaded"] and not saved["warnings"]
+    # Saved options show when the panel opens again; unknown values fall back to the defaults.
+    [shown] = run_all_in_one([([], "https://x.com/home", [], {"fallback": {"mode": "direct", "timeout": 5000}})], steps=[["menu"]])
+    assert {k: shown["panel"][k] for k in FALLBACK_DEFAULTS} == {"fallback-mode": "direct", "fallback-timeout": "5000"}
+    [bad] = run_all_in_one([([], "https://x.com/home", [], {"fallback": {"mode": "x", "timeout": 7}})], steps=[["menu"]])
+    assert {k: bad["panel"][k] for k in FALLBACK_DEFAULTS} == FALLBACK_DEFAULTS
 
 
 @needs_node

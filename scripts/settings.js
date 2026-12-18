@@ -8,6 +8,7 @@
   // Storage keys are unchanged from the earlier per-option menu, so existing choices carry over:
   //   "experimental"  ids of enabled experimental viewers (the first one of a platform wins)
   //   "disabled"      ids of stable platforms switched off
+  //   "fallback"      { mode, timeout }: what the redirect engine does when an alternative is down
   const RULES = /*RULES*/[];
   const PLATFORMS = /*PLATFORMS*/[];
   const KEY = 'experimental';
@@ -32,8 +33,28 @@
   const disabled = new Set(read(OFF));
   const choices = new Map(PLATFORMS.map(platform => [platform.id, choiceOf(platform, stored, disabled)]));
   const groups = new Set(choices.values());
+  // Fallback options. The redirect engine reads the same key and applies the same defaults.
+  const MODES = [
+    ['all', 'Try all alternatives'],
+    ['primary', 'Main alternative only'],
+    ['direct', 'No checks (fastest)'],
+  ];
+  const TIMEOUTS = [['1500', 'Fast (1.5 s)'], ['2500', 'Normal (2.5 s)'], ['5000', 'Patient (5 s)']];
+  const FALLBACK_DEFAULTS = { mode: 'all', timeout: '2500' };
+  const fallback = (() => {
+    let saved = {};
+    try {
+      saved = (typeof GM_getValue === 'function' && GM_getValue('fallback', {})) || {};
+    } catch {
+      // Defaults below.
+    }
+    return {
+      mode: MODES.some(([value]) => value === saved.mode) ? saved.mode : FALLBACK_DEFAULTS.mode,
+      timeout: TIMEOUTS.some(([value]) => value === String(saved.timeout)) ? String(saved.timeout) : FALLBACK_DEFAULTS.timeout,
+    };
+  })();
 
-  const save = picked => {
+  const save = (picked, options) => {
     const experimental = [];
     const off = [];
     for (const platform of PLATFORMS) {
@@ -44,6 +65,7 @@
     }
     GM_setValue(KEY, experimental);
     GM_setValue(OFF, off);
+    GM_setValue('fallback', { mode: options.mode, timeout: Number(options.timeout) });
     location.reload();
   };
 
@@ -138,6 +160,21 @@
       show();
       return h('label', {}, h('span', { textContent: platform.title }), select);
     };
+    const options = { ...fallback };
+    const fallbackRows = [];
+    const option = (name, title, values) => {
+      const select = h('select', { name: `fallback-${name}`, title },
+        ...values.map(([value, text]) => h('option', { value, textContent: text })));
+      const show = () => {
+        select.value = options[name];
+      };
+      select.addEventListener('change', () => {
+        options[name] = select.value;
+      });
+      show();
+      fallbackRows.push([name, show]);
+      return h('label', {}, h('span', { textContent: title }), select);
+    };
     const stable = PLATFORMS.filter(platform => platform.stable);
     const extra = PLATFORMS.filter(platform => !platform.stable);
     const panel = h('section', { className: 'panel', role: 'dialog', 'aria-label': 'Reroute Web settings' },
@@ -148,17 +185,25 @@
         h('h2', { textContent: 'Platforms' }),
         ...stable.map(row),
         ...(extra.length ? [h('h2', { textContent: 'More platforms (experimental)' }), ...extra.map(row)] : []),
+        h('h2', { textContent: 'When an alternative is down' }),
+        option('mode', 'Fallback', MODES),
+        option('timeout', 'Wait for an answer', TIMEOUTS),
         h('p', { textContent: '\u26a0 Experimental viewers can break without notice and replace the stable '
-          + 'provider of their platform. Changes apply to every site after the page reloads.' })),
+          + 'provider of their platform. When a page fails, the next alternative is tried and, after the '
+          + 'last one, the original page. Changes apply to every site after the page reloads.' })),
       h('footer', {},
         h('button', { className: 'reset', textContent: 'Defaults', onclick: () => {
           for (const [platform, show] of selects) {
             picked.set(platform.id, defaultOf(platform));
             show();
           }
+          for (const [name, show] of fallbackRows) {
+            options[name] = FALLBACK_DEFAULTS[name];
+            show();
+          }
         } }),
         h('button', { textContent: 'Cancel', onclick: close }),
-        h('button', { className: 'primary', textContent: 'Save & reload', onclick: () => save(picked) })));
+        h('button', { className: 'primary', textContent: 'Save & reload', onclick: () => save(picked, options) })));
     const backdrop = h('div', { className: 'backdrop', onclick: event => {
       if (event.target === backdrop) close();
     } }, panel);
